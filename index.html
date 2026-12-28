@@ -1311,7 +1311,7 @@ const bul = {at:'2026-12-28T03:58', word:''}, EVE = [];
 const dated = () => { const d = new Date(bul.at), eve = d.getHours() >= 17, f = {weekday:'long', day:'numeric', month:'long'}; const t = new Date(d); if (eve) t.setDate(t.getDate() + 1); bul.day = t.toLocaleDateString('en-GB', f); bul.when = d.toLocaleDateString('en-GB', {day:'numeric', month:'long'}) + ', ' + bul.at.slice(11); t.setHours(24, 0, 0, 0); bul.old = Date.now() > +t; };
 const useStatus = j => {
   /* item names start with T: (Tignes) or V: (Val d'Isère). At night a resort can show every slope as closed until the morning: that is not news, so it stays "not announced yet" */
-  const look = {lift:{}, piste:{}}, night = {}; for (const k in look) { const c = {}; for (const n in j.items[k] || {}) { const v = look[k][plainB(n)] = j.items[k][n], q = n[0]; (c[q] = c[q] || [0, 0])[0]++; if (v.s === 'opened' || v.s === 'scheduled') c[q][1]++; } const h = +j.at.slice(11, 13); for (const q in c) if ((h >= 17 || h < 9) && c[q][1] < c[q][0] * .15) night[k + q] = 1; }
+  const look = {lift:{}, piste:{}}, night = {}; for (const k in look) { const c = {}; for (const n in j.items[k] || {}) { const id = plainB(n), v = j.items[k][n], q = n[0]; if (look[k][id]) continue; look[k][id] = v;   /* the first entry is the skiers' one, a second is for walkers */ (c[q] = c[q] || [0, 0])[0]++; if (v.s === 'opened' || v.s === 'scheduled') c[q][1]++; } const h = +j.at.slice(11, 13); for (const q in c) if ((h >= 17 || h < 9) && c[q][1] < c[q][0] * .15) night[k + q] = 1; }
   for (const o of [...pistes, ...lifts]) { const vs = (o.b || []).map(b => look[o.t][plainB(b)]).filter(Boolean), v = vs.find(q => q.s === 'opened' || q.s === 'scheduled') || vs[0]; for (const k of ['st', 'a', 'z', 'gr', 'word', 'msg', 'nt']) delete o[k]; if (!v) continue; if (/^\d\d:\d\d$/.test(v.a) && /^\d\d:\d\d$/.test(v.z)) { o.a = v.a; o.z = v.z; } if (night[o.t + o.b[0][0]]) { o.nt = 1; continue; } o.word = v.s; o.st = v.s === 'opened' || v.s === 'scheduled' ? 1 : 0; if (v.g === 0 || v.g === 1) o.gr = v.g; if (typeof v.m === 'string') o.msg = v.m.slice(0, 160); }
   bul.at = j.at; dated();
 };
@@ -1794,7 +1794,7 @@ if ('serviceWorker' in navigator && location.protocol === 'https:' || location.h
 { let ask = null; const b = document.getElementById('install'); addEventListener('beforeinstallprompt', e => { e.preventDefault(); ask = e; b.hidden = false; }); addEventListener('appinstalled', () => { b.hidden = true; }); b.onclick = async () => { if (!ask) return; ask.prompt(); await ask.userChoice; ask = null; b.hidden = true; }; }
 </script>
 <script>
-{ const MINE = "757a7d4f5ae0", b = document.getElementById('update'); let last = Date.now();
+{ const MINE = "efcabb42407b", b = document.getElementById('update'); let last = Date.now();
   const look = async () => { if (Date.now() - last < 60000) return; last = Date.now(); try { const j = await (await fetch('version.json?t=' + last, {cache:'no-store'})).json(); if (typeof j.v === 'string' && j.v !== MINE) b.hidden = false; } catch (e) {} };
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') look(); }); setInterval(look, 900000); setTimeout(() => { last = 0; look(); }, 8000); b.onclick = () => { b.textContent = 'Updating…'; location.reload(); }; }
 </script>
