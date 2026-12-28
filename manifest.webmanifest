@@ -1,0 +1,20 @@
+{
+  "id": "/tignes-val-disere-map/",
+  "name": "Tignes and Val d'Isère in 3D",
+  "short_name": "Tignes",
+  "description": "3D ski map of Tignes and Val d'Isère with live GPS",
+  "lang": "en",
+  "start_url": "./",
+  "scope": "./",
+  "display": "fullscreen",
+  "display_override": ["fullscreen", "standalone"],
+  "orientation": "any",
+  "background_color": "#2a78bd",
+  "theme_color": "#2a78bd",
+  "categories": ["sports", "navigation"],
+  "icons": [
+    {"src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+    {"src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
+    {"src": "icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ]
+}
