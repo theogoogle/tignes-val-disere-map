@@ -1,176 +1,186 @@
 {
- "at": "2026-12-28T03:21",
+ "at": "2026-12-28T03:58",
  "items": {
   "lift": {
-   "T:Funicular": {
+   "T:FUNICULAIRE": {
     "s": "scheduled",
     "a": "09:00",
     "z": "16:00"
    },
-   "T:TP de Grande Motte": {
+   "T:TP DE GRANDE MOTTE": {
     "s": "scheduled",
     "a": "09:30",
     "z": "15:30"
    },
-   "T:TSD de la Vanoise": {
+   "T:TSD DE LA VANOISE": {
     "s": "scheduled",
     "a": "09:45",
     "z": "16:00"
    },
-   "T:TSD des Lanches": {
+   "T:TSD DES LANCHES": {
     "s": "scheduled",
     "a": "09:15",
     "z": "16:15"
    },
-   "T:TC de Tovière": {
+   "T:TC DE TOVIERE": {
     "s": "scheduled",
     "a": "09:00",
     "z": "16:30"
    },
-   "T:TSD de Fresse": {
+   "T:TSD DE FRESSE": {
     "s": "scheduled",
     "a": "09:15",
     "z": "16:15"
    },
-   "T:TSD du Bollin": {
+   "T:TSD DU BOLLIN": {
     "s": "scheduled",
     "a": "09:00",
     "z": "16:40"
    },
-   "T:TSD du Paquis": {
+   "T:TSD DU PAQUIS": {
     "s": "scheduled",
     "a": "09:00",
     "z": "16:30"
    },
-   "T:TSD Tommeuses": {
+   "T:TSD TOMMEUSES": {
     "s": "scheduled",
     "a": "09:15",
     "z": "16:30"
    },
-   "T:TS du Rosset": {
+   "T:TS DU ROSSET": {
     "s": "scheduled",
     "a": "09:00",
     "z": "16:40"
    },
-   "T:TSD des Tufs": {
+   "T:TSD DES TUFS": {
     "s": "scheduled",
     "a": "09:00",
     "z": "16:30"
    },
-   "T:TK de Combe Folle": {
+   "T:TK DE COMBE FOLLE": {
     "s": "scheduled",
     "a": "09:15",
     "z": "16:30"
    },
-   "T:TK du Lavachet": {
+   "T:TK DU LAVACHET": {
     "s": "scheduled",
     "a": "09:00",
     "z": "16:40"
    },
-   "T:Tapis du Claret": {
+   "T:TAPIS DU CENTRE": {
+    "s": "closed",
+    "a": "09:00",
+    "z": "16:50"
+   },
+   "T:TAPIS DU CLARET": {
     "s": "scheduled",
     "a": "09:00",
     "z": "16:40"
    },
-   "T:TSD du Grattalu": {
+   "T:TSD DU GRATTALU": {
     "s": "scheduled",
     "a": "09:10",
     "z": "16:15"
    },
-   "T:TSD du Tichot": {
+   "T:TSD DU TICHOT": {
     "s": "scheduled",
     "a": "09:00",
     "z": "16:30"
    },
-   "T:TS du Col des Ves": {
+   "T:TS DU COL DES VES": {
     "s": "scheduled",
     "a": "09:30",
     "z": "15:45"
    },
-   "T:TK du Chardonnet": {
+   "T:TK DU CHARDONNET": {
     "s": "scheduled",
     "a": "09:00",
     "z": "16:30"
    },
-   "T:TK du Col du Palet": {
+   "T:TK DU COL DU PALET": {
     "s": "scheduled",
     "a": "09:10",
     "z": "16:15"
    },
-   "T:TC Breviere": {
-    "s": "scheduled",
-    "a": "09:00",
-    "z": "16:40"
-   },
-   "T:TC des Boisses": {
-    "s": "scheduled",
-    "a": "09:00",
-    "z": "16:30"
-   },
-   "T:TS Aiguille Percée": {
-    "s": "scheduled",
-    "a": "09:15",
-    "z": "16:15"
-   },
-   "T:TSD Aiguille Rouge": {
-    "s": "scheduled",
-    "a": "09:05",
-    "z": "16:30"
-   },
-   "T:TSD des Merles": {
+   "T:TAPIS BALME 1 & 2": {
     "s": "scheduled",
     "a": "09:10",
     "z": "16:20"
    },
-   "T:TSD de Chaudannes": {
+   "T:TC BREVIERES": {
+    "s": "scheduled",
+    "a": "09:00",
+    "z": "16:40"
+   },
+   "T:TC DES BOISSES": {
     "s": "scheduled",
     "a": "09:00",
     "z": "16:30"
    },
-   "T:TSD du Marais": {
+   "T:TS AIGUILLE PERCEE": {
+    "s": "scheduled",
+    "a": "09:15",
+    "z": "16:15"
+   },
+   "T:TSD AIGUILLE ROUGE": {
+    "s": "scheduled",
+    "a": "09:05",
+    "z": "16:30"
+   },
+   "T:TSD DES MERLES": {
+    "s": "scheduled",
+    "a": "09:10",
+    "z": "16:20"
+   },
+   "T:TSD DE CHAUDANNES": {
+    "s": "scheduled",
+    "a": "09:00",
+    "z": "16:30"
+   },
+   "T:TSD DU MARAIS": {
     "s": "scheduled",
     "a": "09:25",
     "z": "16:15"
    },
-   "T:TSD Palafour": {
+   "T:TSD PALAFOUR": {
     "s": "scheduled",
     "a": "09:00",
     "z": "16:30"
    },
-   "T:TS des Almes": {
+   "T:TS DES ALMES": {
     "s": "scheduled",
     "a": "09:00",
     "z": "16:40"
    },
-   "T:TS du Grand Huit": {
+   "T:TS DU GRAND HUIT": {
     "s": "scheduled",
     "a": "09:15",
     "z": "16:10"
    },
-   "T:TK Parei": {
+   "T:TK PAREI": {
     "s": "scheduled",
     "a": "09:00",
     "z": "16:45"
    },
-   "T:Tapis 1 Tignes 1800": {
+   "T:TAPIS 1 TIGNES 1800": {
     "s": "scheduled",
     "a": "09:00",
     "z": "16:40"
    },
-   "T:Tapis 2 Tignes 1800": {
+   "T:TAPIS 2 TIGNES 1800": {
     "s": "scheduled",
     "a": "09:00",
     "z": "16:40"
    },
-   "T:Fil Neige Replat": {
+   "T:FIL NEIGE REPLAT": {
     "s": "scheduled",
     "a": "09:00",
     "z": "16:30"
    },
-   "T:Tapis du Centre": {
-    "s": "closed",
+   "T:TC Tovière": {
+    "s": "scheduled",
     "a": "09:00",
-    "z": "16:50"
+    "z": "15:30"
    },
    "V:FUNIVAL": {
     "s": "closed",
@@ -300,17 +310,20 @@
    "V:TSD LEISSIERES": {
     "s": "closed",
     "a": "09:15",
-    "z": "16:15"
+    "z": "16:15",
+    "m": "vent fort"
    },
    "V:TSD MADELEINE": {
     "s": "closed",
     "a": "09:10",
-    "z": "16:25"
+    "z": "16:25",
+    "m": "Fermé pour la journée / Closed for the day"
    },
    "V:TSD MANCHET": {
     "s": "closed",
     "a": "09:30",
-    "z": "16:15"
+    "z": "16:15",
+    "m": "Fermé aux piétons"
    },
    "V:TS CUGNAI": {
     "s": "closed",
@@ -359,472 +372,826 @@
    }
   },
   "piste": {
-   "T:Boiu / Animaux Super Heros": {
-    "s": "closed"
-   },
-   "T:Cafo": {
-    "s": "closed"
-   },
-   "T:Depot": {
-    "s": "closed"
-   },
-   "T:Digues": {
-    "s": "closed"
-   },
-   "T:Lavachet": {
-    "s": "closed"
-   },
-   "T:Piste du Centre": {
-    "s": "closed"
-   },
-   "T:Buis": {
-    "s": "closed"
-   },
-   "T:Myrtilles": {
-    "s": "closed"
-   },
-   "T:Pitots": {
-    "s": "closed"
-   },
-   "T:Cairn": {
-    "s": "closed"
-   },
-   "T:Genepy": {
-    "s": "closed"
-   },
-   "T:Isolee": {
-    "s": "closed"
-   },
-   "T:Prariond": {
-    "s": "closed"
-   },
-   "T:Bollin": {
-    "s": "closed"
-   },
-   "T:Chartreux": {
-    "s": "closed"
-   },
-   "T:Creux": {
-    "s": "closed"
-   },
-   "T:Edelweiss": {
-    "s": "closed"
-   },
-   "T:Piste Henri": {
-    "s": "closed"
-   },
-   "T:Rosset": {
-    "s": "closed"
-   },
-   "T:Violettes": {
-    "s": "closed"
-   },
-   "T:Balmes": {
-    "s": "closed"
-   },
-   "T:Carline": {
-    "s": "closed"
-   },
-   "T:Grattalu": {
-    "s": "closed"
-   },
-   "T:Lac": {
-    "s": "closed"
-   },
-   "T:Premou": {
-    "s": "closed"
-   },
-   "T:Signal": {
-    "s": "closed"
-   },
-   "T:Airelles": {
-    "s": "closed"
-   },
-   "T:Anemone": {
-    "s": "closed"
-   },
-   "T:Beauplan": {
-    "s": "closed"
-   },
-   "T:Bec Rouge": {
-    "s": "closed"
-   },
-   "T:Bergerie": {
-    "s": "closed"
-   },
-   "T:Bruyeres": {
-    "s": "closed"
-   },
-   "T:Colchique": {
-    "s": "closed"
-   },
-   "T:Combe": {
-    "s": "closed"
-   },
-   "T:Corniche": {
-    "s": "closed"
-   },
-   "T:Gentiane": {
-    "s": "closed"
-   },
-   "T:Joubarbe": {
-    "s": "closed"
-   },
-   "T:Les Almes": {
-    "s": "closed"
-   },
-   "T:Lys": {
-    "s": "closed"
-   },
-   "T:Perce Neige": {
-    "s": "closed"
-   },
-   "T:Petit Col": {
-    "s": "closed"
-   },
-   "T:Poney": {
-    "s": "closed"
-   },
-   "T:Rhododendron": {
-    "s": "closed"
-   },
-   "T:Cirse": {
-    "s": "closed"
-   },
-   "T:Dahu": {
-    "s": "closed"
-   },
-   "T:Double M": {
-    "s": "closed"
-   },
-   "T:Epena": {
-    "s": "closed"
-   },
-   "T:Face": {
-    "s": "closed"
-   },
-   "T:Glacier": {
-    "s": "closed"
-   },
-   "T:Rabotch": {
-    "s": "closed"
-   },
-   "T:Rimaye": {
-    "s": "closed"
-   },
-   "T:Rocs": {
-    "s": "closed"
-   },
-   "T:Le Mur": {
-    "s": "closed"
-   },
-   "T:Merles": {
-    "s": "closed"
-   },
-   "T:Aigle": {
-    "s": "closed"
-   },
-   "T:Ancolie": {
-    "s": "closed"
-   },
-   "T:Arcosses": {
-    "s": "closed"
-   },
-   "T:Bleuets": {
-    "s": "closed"
-   },
-   "T:Chardons": {
-    "s": "closed"
-   },
-   "T:Cyclamen": {
-    "s": "closed"
-   },
-   "T:Melezes": {
-    "s": "closed"
-   },
-   "T:Myosotis": {
-    "s": "closed"
-   },
-   "T:Pavots": {
-    "s": "closed"
-   },
-   "T:Aster": {
-    "s": "closed"
-   },
-   "T:Campanules": {
-    "s": "closed"
-   },
-   "T:Cretes": {
-    "s": "closed"
-   },
-   "T:Crocus": {
-    "s": "closed"
-   },
-   "T:Envers Campanules": {
-    "s": "closed"
-   },
-   "T:Johan Clarey": {
-    "s": "closed"
-   },
-   "T:Paquerettes": {
-    "s": "closed"
-   },
-   "T:G.Chicherit": {
-    "s": "closed"
-   },
-   "T:Golf": {
-    "s": "closed"
-   },
-   "T:Pramecou": {
-    "s": "closed"
-   },
-   "T:Epilobe": {
-    "s": "closed"
-   },
-   "T:Oeillet": {
-    "s": "closed"
-   },
-   "T:Piste Aiguille Percée": {
-    "s": "closed"
-   },
-   "T:Primeveres": {
-    "s": "closed"
-   },
-   "T:Sache": {
-    "s": "closed"
-   },
-   "T:Silene": {
-    "s": "closed"
+   "T:CAIRN": {
+    "s": "closed",
+    "a": "09:00",
+    "z": "16:00"
+   },
+   "T:GENEPY.": {
+    "s": "closed",
+    "a": "09:00",
+    "z": "16:00",
+    "g": 1
+   },
+   "T:ISOLEE": {
+    "s": "closed",
+    "a": "09:15",
+    "z": "16:15",
+    "g": 1
+   },
+   "T:PRARIOND": {
+    "s": "closed",
+    "a": "09:15",
+    "z": "16:15",
+    "g": 1
+   },
+   "T:CIRSE": {
+    "s": "closed",
+    "a": "09:00",
+    "z": "16:00",
+    "g": 1
+   },
+   "T:DAHU": {
+    "s": "closed",
+    "a": "09:00",
+    "z": "16:00",
+    "g": 1
+   },
+   "T:DOUBLE M": {
+    "s": "closed",
+    "a": "09:00",
+    "z": "16:00",
+    "g": 1
+   },
+   "T:EPENA": {
+    "s": "closed",
+    "a": "09:00",
+    "z": "16:00",
+    "g": 1
+   },
+   "T:FACE.": {
+    "s": "closed",
+    "a": "09:00",
+    "z": "16:00",
+    "g": 1
+   },
+   "T:GLACIER": {
+    "s": "closed",
+    "a": "09:30",
+    "z": "15:30",
+    "g": 1
+   },
+   "T:RABOTCH": {
+    "s": "closed",
+    "a": "09:00",
+    "z": "16:00",
+    "g": 1
+   },
+   "T:RIMAYE": {
+    "s": "closed",
+    "a": "09:30",
+    "z": "16:00",
+    "g": 1
+   },
+   "T:BOIU /ANIMAUX SUPER HEROS": {
+    "s": "closed",
+    "a": "09:00",
+    "z": "16:30"
+   },
+   "T:CAFO": {
+    "s": "closed",
+    "a": "09:00",
+    "z": "16:50",
+    "g": 1
+   },
+   "T:DEPOT": {
+    "s": "closed",
+    "a": "09:00",
+    "z": "16:45",
+    "g": 1
+   },
+   "T:DIGUES": {
+    "s": "closed",
+    "a": "09:00",
+    "z": "16:40",
+    "g": 1
+   },
+   "T:LAVACHET": {
+    "s": "closed",
+    "a": "09:00",
+    "z": "16:40",
+    "g": 1
+   },
+   "T:PISTE DU CENTRE": {
+    "s": "closed",
+    "a": "09:00",
+    "z": "16:50",
+    "g": 1
+   },
+   "T:BOLLIN": {
+    "s": "closed",
+    "a": "09:00",
+    "z": "16:45",
+    "g": 1
+   },
+   "T:CHARTREUX": {
+    "s": "closed",
+    "a": "09:00",
+    "z": "16:30",
+    "g": 1
+   },
+   "T:CREUX": {
+    "s": "closed",
+    "a": "09:15",
+    "z": "16:30",
+    "g": 1
+   },
+   "T:EDELWEISS": {
+    "s": "closed",
+    "a": "09:15",
+    "z": "16:30",
+    "g": 1
+   },
+   "T:PISTE HENRI": {
+    "s": "closed",
+    "a": "09:00",
+    "z": "16:30",
+    "g": 1
+   },
+   "T:ROSSET": {
+    "s": "closed",
+    "a": "09:00",
+    "z": "16:40",
+    "g": 1
+   },
+   "T:VIOLETTES": {
+    "s": "closed",
+    "a": "09:15",
+    "z": "16:30",
+    "g": 1
+   },
+   "T:ROCS": {
+    "s": "closed",
+    "a": "09:15",
+    "z": "16:30",
+    "g": 1
+   },
+   "T:ASTER": {
+    "s": "closed",
+    "a": "09:00",
+    "z": "16:30"
+   },
+   "T:CAMPANULES": {
+    "s": "closed",
+    "a": "09:00",
+    "z": "16:30"
+   },
+   "T:CRETES": {
+    "s": "closed",
+    "a": "09:15",
+    "z": "16:30",
+    "g": 1
+   },
+   "T:CROCUS": {
+    "s": "closed",
+    "a": "09:00",
+    "z": "16:30",
+    "g": 1
+   },
+   "T:ENVERS CAMPANULES": {
+    "s": "closed",
+    "a": "09:00",
+    "z": "16:30"
+   },
+   "T:JOHAN CLAREY": {
+    "s": "closed",
+    "a": "09:00",
+    "z": "16:30",
+    "g": 1
+   },
+   "T:PAQUERETTES": {
+    "s": "closed",
+    "a": "09:00",
+    "z": "16:30"
+   },
+   "T:BALMES": {
+    "s": "closed",
+    "a": "09:00",
+    "z": "16:30",
+    "g": 1
+   },
+   "T:CARLINE": {
+    "s": "closed",
+    "a": "09:00",
+    "z": "16:30",
+    "g": 1
+   },
+   "T:GRATTALU": {
+    "s": "closed",
+    "a": "09:10",
+    "z": "16:15",
+    "m": "Stades réservés entrainements",
+    "g": 1
+   },
+   "T:LAC": {
+    "s": "closed",
+    "a": "09:10",
+    "z": "16:30",
+    "g": 1
+   },
+   "T:PREMOU": {
+    "s": "closed",
+    "a": "09:10",
+    "z": "16:15",
+    "g": 1
+   },
+   "T:SIGNAL": {
+    "s": "closed",
+    "a": "09:10",
+    "z": "16:15",
+    "g": 1
+   },
+   "T:LE MUR": {
+    "s": "closed",
+    "a": "09:10",
+    "z": "16:15",
+    "g": 1
+   },
+   "T:MERLES": {
+    "s": "closed",
+    "a": "09:10",
+    "z": "16:30",
+    "g": 1
+   },
+   "T:G.CHICHERIT": {
+    "s": "closed",
+    "a": "09:30",
+    "z": "15:45"
+   },
+   "T:GOLF": {
+    "s": "closed",
+    "a": "09:10",
+    "z": "16:30"
+   },
+   "T:PRAMECOU": {
+    "s": "closed",
+    "a": "09:30",
+    "z": "15:45"
+   },
+   "T:BUIS": {
+    "s": "closed",
+    "a": "09:00",
+    "z": "16:40",
+    "g": 1
+   },
+   "T:MYRTILLES": {
+    "s": "closed",
+    "a": "09:00",
+    "z": "16:40",
+    "g": 1
+   },
+   "T:PITOTS": {
+    "s": "closed",
+    "a": "09:00",
+    "z": "16:45",
+    "g": 1
+   },
+   "T:AIRELLES": {
+    "s": "closed",
+    "a": "09:00",
+    "z": "16:45"
+   },
+   "T:ANEMONE": {
+    "s": "closed",
+    "a": "09:00",
+    "z": "16:30",
+    "g": 1
+   },
+   "T:BEAUPLAN": {
+    "s": "closed",
+    "a": "09:15",
+    "z": "16:15",
+    "g": 1
+   },
+   "T:BEC ROUGE": {
+    "s": "closed",
+    "a": "09:00",
+    "z": "16:30",
+    "g": 1
+   },
+   "T:BERGERIE": {
+    "s": "closed",
+    "a": "09:00",
+    "z": "16:30",
+    "g": 1
+   },
+   "T:BRUYERES": {
+    "s": "closed",
+    "a": "09:15",
+    "z": "16:15",
+    "g": 1
+   },
+   "T:COLCHIQUE": {
+    "s": "closed",
+    "a": "09:00",
+    "z": "16:40",
+    "g": 1
+   },
+   "T:COMBE": {
+    "s": "closed",
+    "a": "09:00",
+    "z": "16:30",
+    "m": "! Affleurement de pierres",
+    "g": 1
+   },
+   "T:CORNICHE": {
+    "s": "closed",
+    "a": "09:15",
+    "z": "16:15",
+    "g": 1
+   },
+   "T:GENTIANE": {
+    "s": "closed",
+    "a": "09:00",
+    "z": "16:30",
+    "g": 1
+   },
+   "T:JOUBARBE": {
+    "s": "closed",
+    "a": "09:00",
+    "z": "16:40",
+    "g": 1
+   },
+   "T:LES ALMES": {
+    "s": "closed",
+    "a": "09:00",
+    "z": "16:40",
+    "g": 1
+   },
+   "T:LYS": {
+    "s": "closed",
+    "a": "09:00",
+    "z": "16:30",
+    "g": 1
+   },
+   "T:PERCE NEIGE": {
+    "s": "closed",
+    "a": "09:15",
+    "z": "16:15",
+    "g": 1
+   },
+   "T:PETIT COL": {
+    "s": "closed",
+    "a": "09:00",
+    "z": "16:45",
+    "g": 1
+   },
+   "T:PONEY": {
+    "s": "closed",
+    "a": "09:00",
+    "z": "16:30",
+    "g": 1
+   },
+   "T:RHODODENDRON": {
+    "s": "closed",
+    "a": "09:05",
+    "z": "16:30",
+    "g": 1
+   },
+   "T:AIGLE": {
+    "s": "closed",
+    "a": "09:00",
+    "z": "16:30",
+    "g": 1
+   },
+   "T:ANCOLIE": {
+    "s": "closed",
+    "a": "09:15",
+    "z": "16:45",
+    "g": 1
+   },
+   "T:ARCOSSES": {
+    "s": "closed",
+    "a": "09:15",
+    "z": "16:15"
+   },
+   "T:BLEUETS": {
+    "s": "closed",
+    "a": "09:00",
+    "z": "16:45",
+    "g": 1
+   },
+   "T:CHARDONS": {
+    "s": "closed",
+    "a": "09:00",
+    "z": "16:30",
+    "g": 1
+   },
+   "T:CYCLAMEN": {
+    "s": "closed",
+    "a": "09:15",
+    "z": "16:15",
+    "g": 1
+   },
+   "T:MELEZES": {
+    "s": "closed",
+    "a": "09:00",
+    "z": "16:30",
+    "g": 1
+   },
+   "T:MYOSOTIS": {
+    "s": "closed",
+    "a": "09:15",
+    "z": "16:15",
+    "g": 1
+   },
+   "T:PAVOTS": {
+    "s": "closed",
+    "a": "09:00",
+    "z": "16:30",
+    "g": 1
+   },
+   "T:EPILOBE": {
+    "s": "closed",
+    "a": "09:00",
+    "z": "16:45"
+   },
+   "T:OEILLET": {
+    "s": "closed",
+    "a": "09:00",
+    "z": "16:30"
+   },
+   "T:PISTE AIGUILLE PERCEE": {
+    "s": "closed",
+    "a": "09:15",
+    "z": "16:15"
+   },
+   "T:PRIMEVERES": {
+    "s": "closed",
+    "a": "09:00",
+    "z": "16:40",
+    "g": 1
+   },
+   "T:SACHE": {
+    "s": "closed",
+    "a": "09:15",
+    "z": "16:15",
+    "g": 0
+   },
+   "T:SILENE": {
+    "s": "closed",
+    "a": "09:15",
+    "z": "16:15"
    },
    "V:BORSAT RESERVE COMPETITION": {
-    "s": "scheduled"
+    "s": "closed",
+    "g": 1
    },
    "V:FRESSE": {
-    "s": "scheduled"
+    "s": "scheduled",
+    "g": 1
    },
    "V:GENEPY": {
-    "s": "scheduled"
+    "s": "scheduled",
+    "g": 1
    },
    "V:GRAND PRE": {
-    "s": "scheduled"
+    "s": "scheduled",
+    "g": 1
    },
    "V:LANCHES": {
-    "s": "scheduled"
+    "s": "scheduled",
+    "g": 1
    },
    "V:VERTE": {
-    "s": "scheduled"
-   },
-   "V:LAC CEMA": {
-    "s": "scheduled"
-   },
-   "V:LAC OUILLETTE": {
-    "s": "scheduled"
-   },
-   "V:MADELEINE": {
-    "s": "scheduled"
-   },
-   "V:SAVONNETTE": {
-    "s": "scheduled"
-   },
-   "V:VILLAGE": {
-    "s": "scheduled"
+    "s": "scheduled",
+    "g": 1
    },
    "V:3J": {
-    "s": "scheduled"
+    "s": "scheduled",
+    "g": 1
    },
    "V:CLUB DES SPORTS": {
-    "s": "scheduled"
+    "s": "scheduled",
+    "g": 1
    },
    "V:COLLET": {
-    "s": "scheduled"
+    "s": "scheduled",
+    "g": 1
    },
    "V:CRITERIUM": {
-    "s": "scheduled"
+    "s": "scheduled",
+    "g": 1
    },
    "V:DIEBOLD Bas": {
-    "s": "scheduled"
+    "s": "scheduled",
+    "g": 1
    },
    "V:DIEBOLD Haut": {
-    "s": "scheduled"
+    "s": "scheduled",
+    "g": 1
    },
    "V:LES TINES": {
-    "s": "scheduled"
+    "s": "scheduled",
+    "g": 1
    },
    "V:MOUTONS": {
-    "s": "scheduled"
-   },
-   "V:AROLLAY": {
-    "s": "scheduled"
-   },
-   "V:COL": {
-    "s": "scheduled"
-   },
-   "V:ISERANE": {
-    "s": "scheduled"
-   },
-   "V:PONT ABATTE": {
-    "s": "scheduled"
-   },
-   "V:PRE CHEMIN": {
-    "s": "scheduled"
-   },
-   "V:PYRAMIDES": {
-    "s": "scheduled"
-   },
-   "V:VALLON": {
-    "s": "scheduled"
-   },
-   "V:AIGUILLE PERS": {
-    "s": "closed"
-   },
-   "V:LES CHAMPIONS": {
-    "s": "closed"
-   },
-   "V:MONTET": {
-    "s": "closed"
-   },
-   "V:PAYS DESERT": {
-    "s": "closed"
-   },
-   "V:PISAILLAS": {
-    "s": "scheduled"
-   },
-   "V:TRAV.DES ARSES": {
-    "s": "scheduled"
-   },
-   "V:COL MADELEINE": {
-    "s": "scheduled"
-   },
-   "V:GLACIERS": {
-    "s": "scheduled"
-   },
-   "V:LA FOURCHE": {
-    "s": "scheduled"
-   },
-   "V:LAC PARC A MOUTONS": {
-    "s": "scheduled"
-   },
-   "V:LEISSIERES": {
-    "s": "scheduled"
-   },
-   "V:MARAIS": {
-    "s": "scheduled"
-   },
-   "V:PLAN MILLET": {
-    "s": "scheduled"
-   },
-   "V:ST JACQUES": {
-    "s": "scheduled"
-   },
-   "V:TR DU LAISINANT": {
-    "s": "scheduled"
-   },
-   "V:TRAVERSEE DU ROGONEY": {
-    "s": "scheduled"
+    "s": "scheduled",
+    "g": 1
    },
    "V:FONTAINE FROIDE": {
-    "s": "scheduled"
+    "s": "scheduled",
+    "g": 1
    },
    "V:G": {
-    "s": "scheduled"
+    "s": "scheduled",
+    "g": 1
    },
    "V:JOSERAY": {
-    "s": "scheduled"
+    "s": "scheduled",
+    "g": 1
    },
    "V:LES GAMELLES": {
-    "s": "scheduled"
+    "s": "scheduled",
+    "g": 1
    },
    "V:OK bas": {
-    "s": "scheduled"
+    "s": "scheduled",
+    "g": 1
    },
    "V:OK haut": {
-    "s": "scheduled"
+    "s": "scheduled",
+    "g": 1
    },
    "V:ORANGE bas": {
-    "s": "scheduled"
+    "s": "scheduled",
+    "g": 1
    },
    "V:ORANGE haut": {
-    "s": "scheduled"
+    "s": "scheduled",
+    "g": 1
    },
    "V:RAYE": {
-    "s": "scheduled"
-   },
-   "V:MANGARD": {
-    "s": "scheduled"
-   },
-   "V:PETIT BOIS": {
-    "s": "scheduled"
-   },
-   "V:TABLE ORIENTATION": {
-    "s": "scheduled"
-   },
-   "V:CASCADE": {
-    "s": "scheduled"
-   },
-   "V:COMBE DU GEANT": {
-    "s": "scheduled"
-   },
-   "V:MORAINE": {
-    "s": "scheduled"
-   },
-   "V:AIGLON": {
-    "s": "scheduled"
-   },
-   "V:ARCELLE": {
-    "s": "scheduled"
-   },
-   "V:CUGNAI": {
-    "s": "scheduled"
-   },
-   "V:GERMAIN MATTIS": {
-    "s": "scheduled"
-   },
-   "V:L": {
-    "s": "closed"
-   },
-   "V:M": {
-    "s": "scheduled"
-   },
-   "V:PLAN": {
-    "s": "scheduled"
-   },
-   "V:ROUTE DU COL": {
-    "s": "scheduled"
+    "s": "scheduled",
+    "g": 1
    },
    "V:SANTONS": {
-    "s": "closed"
+    "s": "closed",
+    "g": 1
    },
    "V:EPAULE CHARVET": {
-    "s": "scheduled"
+    "s": "scheduled",
+    "g": 1
    },
    "V:FACE": {
-    "s": "scheduled"
+    "s": "scheduled",
+    "g": 1
+   },
+   "V:STADE OLYMPIQUE": {
+    "s": "scheduled",
+    "g": 1
+   },
+   "V:AROLLAY": {
+    "s": "scheduled",
+    "g": 1
+   },
+   "V:COL": {
+    "s": "scheduled",
+    "g": 1
+   },
+   "V:ISERANE": {
+    "s": "scheduled",
+    "g": 1
+   },
+   "V:PONT ABATTE": {
+    "s": "scheduled",
+    "g": 1
+   },
+   "V:PRE CHEMIN": {
+    "s": "scheduled",
+    "a": "08:30",
+    "z": "18:00",
+    "g": 0
+   },
+   "V:PYRAMIDES": {
+    "s": "scheduled",
+    "a": "08:30",
+    "z": "18:00",
+    "g": 1
+   },
+   "V:VALLON": {
+    "s": "scheduled",
+    "a": "08:30",
+    "z": "18:00",
+    "g": 1
+   },
+   "V:MANGARD": {
+    "s": "scheduled",
+    "a": "08:30",
+    "z": "18:00",
+    "g": 1
+   },
+   "V:PETIT BOIS": {
+    "s": "scheduled",
+    "a": "08:30",
+    "z": "18:00",
+    "g": 0
+   },
+   "V:TABLE ORIENTATION": {
+    "s": "scheduled",
+    "a": "08:30",
+    "z": "18:00",
+    "g": 1
    },
    "V:FORET": {
-    "s": "closed"
+    "s": "closed",
+    "a": "08:30",
+    "z": "18:00",
+    "g": 0
    },
    "V:SIGNAL": {
-    "s": "scheduled"
+    "s": "scheduled",
+    "a": "08:30",
+    "z": "18:00",
+    "g": 0
    },
    "V:TUNNEL": {
-    "s": "closed"
+    "s": "closed",
+    "a": "08:30",
+    "z": "18:00",
+    "g": 0
+   },
+   "V:LAC CEMA": {
+    "s": "scheduled",
+    "a": "08:30",
+    "z": "18:00",
+    "g": 1
+   },
+   "V:AIGUILLE PERS": {
+    "s": "closed",
+    "a": "08:30",
+    "z": "18:00",
+    "g": 0
+   },
+   "V:LES CHAMPIONS": {
+    "s": "closed",
+    "a": "08:30",
+    "z": "18:00",
+    "g": 0
+   },
+   "V:MONTET": {
+    "s": "closed",
+    "a": "08:30",
+    "z": "18:00",
+    "g": 1
+   },
+   "V:PAYS DESERT": {
+    "s": "closed",
+    "a": "08:30",
+    "z": "18:00",
+    "g": 1
+   },
+   "V:PISAILLAS": {
+    "s": "scheduled",
+    "a": "08:30",
+    "z": "18:00",
+    "g": 1
+   },
+   "V:TRAV.DES ARSES": {
+    "s": "scheduled",
+    "a": "08:30",
+    "z": "18:00",
+    "g": 1
+   },
+   "V:CASCADE": {
+    "s": "scheduled",
+    "a": "08:30",
+    "z": "18:00",
+    "g": 0
+   },
+   "V:COMBE DU GEANT": {
+    "s": "scheduled",
+    "a": "08:30",
+    "z": "18:00",
+    "g": 1
+   },
+   "V:MORAINE": {
+    "s": "scheduled",
+    "a": "08:30",
+    "z": "18:00",
+    "g": 1
+   },
+   "V:LAC OUILLETTE": {
+    "s": "scheduled",
+    "g": 1
+   },
+   "V:MADELEINE": {
+    "s": "scheduled",
+    "g": 1
+   },
+   "V:SAVONNETTE": {
+    "s": "scheduled",
+    "g": 1
+   },
+   "V:VILLAGE": {
+    "s": "scheduled",
+    "g": 1
+   },
+   "V:ZONE TRANQUILLE DE MADELEINE": {
+    "s": "scheduled",
+    "g": 1
+   },
+   "V:COL MADELEINE": {
+    "s": "scheduled",
+    "g": 1
+   },
+   "V:GLACIERS": {
+    "s": "scheduled",
+    "g": 1
+   },
+   "V:LA FOURCHE": {
+    "s": "scheduled",
+    "g": 1
+   },
+   "V:LAC PARC A MOUTONS": {
+    "s": "scheduled",
+    "g": 1
+   },
+   "V:LEISSIERES": {
+    "s": "scheduled",
+    "g": 1
+   },
+   "V:MARAIS": {
+    "s": "scheduled",
+    "g": 1
+   },
+   "V:PLAN MILLET": {
+    "s": "scheduled",
+    "g": 1
+   },
+   "V:ST JACQUES": {
+    "s": "scheduled",
+    "g": 1
+   },
+   "V:TR DU LAISINANT": {
+    "s": "scheduled",
+    "a": "08:30",
+    "z": "18:00",
+    "g": 1
+   },
+   "V:TRAVERSEE DU ROGONEY": {
+    "s": "scheduled",
+    "a": "08:30",
+    "z": "18:00",
+    "g": 1
+   },
+   "V:AIGLON": {
+    "s": "scheduled",
+    "a": "08:30",
+    "z": "18:00",
+    "g": 1
+   },
+   "V:ARCELLE": {
+    "s": "scheduled",
+    "a": "08:30",
+    "z": "18:00",
+    "g": 1
+   },
+   "V:CUGNAI": {
+    "s": "scheduled",
+    "g": 0
+   },
+   "V:GERMAIN MATTIS": {
+    "s": "scheduled",
+    "g": 1
+   },
+   "V:L": {
+    "s": "closed",
+    "g": 0
+   },
+   "V:M": {
+    "s": "scheduled",
+    "g": 1
+   },
+   "V:PLAN": {
+    "s": "scheduled",
+    "g": 1
+   },
+   "V:ROUTE DU COL": {
+    "s": "scheduled",
+    "g": 1
    },
    "V:3000": {
-    "s": "scheduled"
+    "s": "closed",
+    "g": 0
    },
    "V:COMBE MARTIN": {
-    "s": "closed"
+    "s": "scheduled",
+    "g": 1
    },
    "V:MARMOTTONS": {
-    "s": "closed"
+    "s": "closed",
+    "g": 0
    },
    "V:RHONE ALPES": {
-    "s": "scheduled"
+    "s": "scheduled",
+    "g": 1
    },
    "V:S": {
-    "s": "scheduled"
+    "s": "scheduled",
+    "g": 0
    }
   }
  },
- "read": "2026-12-28T02:21:00.000Z"
+ "read": "2026-12-28T02:59:28.969Z"
 }
