@@ -4977,19 +4977,33 @@ favText(); leftText(); try { if (localStorage.getItem('tignes-left')) setLeft(tr
 /* ---------- open and closed ---------- */
 const setStatus = v => { status = v; $('open').setAttribute('aria-pressed', v); keyOn(); $('keyt').hidden = !v; shutCable.color.set(v ? 0x8b95a3 : 0x6a2bd0); L.forEach(l => { if (l.cls === 'piste' || l.cls === 'lift') l.e.classList.toggle('shut', shut(l.o)); }); paint(); sig = ''; };
 $('open').onclick = () => setStatus(!status);
-const keyText = () => { const n = a => `${a.filter(o => o.st === 1).length} of ${a.length}`; const m = new Date(); m.setHours(9, 20, 0, 0); const late = !bul.old && Date.now() > +m && new Date(bul.at) < m.setHours(9, 0, 0, 0); $('keyt').textContent = (bul.old ? 'Out of date. ' : late ? 'This is an earlier forecast: this morning’s update has not arrived yet. ' : '') + `Coloured: open or due to open, ${bul.day}. Grey: closed or not in the bulletin. ${lifts.some(o => o.nt) || pistes.some(o => o.nt) ? 'The rest is announced in the morning. ' : `${n(pistes)} mapped pistes and ${n(lifts)} lifts. `}Bulletin of ${bul.when}. `; };
+const keyText = () => { const n = a => `${a.filter(o => o.st === 1).length} of ${a.length}`; const m = new Date(); m.setHours(9, 20, 0, 0); const late = !bul.old && Date.now() > +m && new Date(bul.at) < m.setHours(9, 0, 0, 0); $('keyt').textContent = (bul.old ? 'Out of date. ' : late ? `This is an older bulletin, not today’s. ${LIVE ? 'Press Refresh. ' : ''}` : '') + `Coloured: open or due to open, ${bul.day}. Grey: closed or not in the bulletin. ${lifts.some(o => o.nt) || pistes.some(o => o.nt) ? 'The rest is announced in the morning. ' : `${n(pistes)} mapped pistes and ${n(lifts)} lifts. `}Bulletin of ${bul.when}. `; };
 keyText();
 setStatus(status);
 try { if (localStorage.getItem('tignes-nodrag')) setCalm(true); } catch (e) {}
 
-/* fetch the newest copy: when the map opens, when you come back to it, and with the Refresh button */
-let asked = 0;
+/* The resort's bulletin page cannot be read by another website directly, so a public page reader (r.jina.ai) fetches it on request.
+   If that fails, the copy that GitHub saves is used instead. */
+const BULLETINS = [["T:", "https://bulletinv3.lumiplan.pro/bulletin.php?station=tignes&lang=fr"], ["V:", "https://bulletinv3.lumiplan.pro/bulletin.php?station=val-d-isere&lang=fr"]];
+const ENT = {amp:'&', lt:'<', gt:'>', quot:'"', apos:"'", nbsp:' ', agrave:'à', acirc:'â', eacute:'é', egrave:'è', ecirc:'ê', ccedil:'ç', ocirc:'ô', icirc:'î', iuml:'ï', Egrave:'È', Eacute:'É'};
+const unent = t => t.replace(/&#x([\da-f]+);/gi, (m, h) => String.fromCodePoint(parseInt(h, 16))).replace(/&#(\d+);/g, (m, d) => String.fromCodePoint(+d)).replace(/&(\w+);/g, (m, n) => ENT[n] || m);
+const pageText = h => [...h.replace(/<!--[\s\S]*?-->|<(script|style|noscript|template)\b[\s\S]*?<\/\1>/gi, ' ').matchAll(/<img\b[^>]*?\ssrc\s*=\s*["']?([^"'\s>]+)[^>]*>|<[^>]+>|([^<]+)/gi)].map(m => m[1] ? '<' + m[1].split(/[?#]/)[0].split('/').pop().replace(/\.(svg|png|jpe?g|webp)$/i, '') + '>' : m[2] ? unent(m[2]).replace(/\s+/g, ' ').trim() : '').filter(Boolean).join(' ');
+const parseBulletin = (html, key, out) => { const t = pageText(html), d = t.match(/(\d\d)\/(\d\d)\/(\d{4}) à (\d\d):(\d\d)/), n = {lift:0, piste:0};
+  for (const m of t.matchAll(/<([A-Z0-9_]+)> ([^<]+?)(?: (\d\d:\d\d) - (\d\d:\d\d)(?: ([^<]*?))?)? <([A-Za-z_]+)> <lp_runway_trail_(\w+)>/g)) { const kind = /^DOWNHILL/.test(m[1]) ? 'piste' : /PARK|BOARDER/.test(m[1]) ? null : /LIFT|GONDOLA|CARPET|FUNI|TRAM|CABLE|ROPE/.test(m[1]) || /^(FUNI|TPH|TP|TC|TSD|TS|TK|TAPIS) ?/i.test(m[2]) ? 'lift' : null; if (!kind) continue;
+    const o = {s:m[7]}; if (m[3]) { o.a = m[3]; o.z = m[4]; } if (m[5]) o.m = m[5].slice(0, 160); if (/groomed/i.test(m[6])) o.g = /^not/i.test(m[6]) ? 0 : 1; out[kind][key + m[2].trim()] = o; n[kind]++; }
+  if (!d || n.piste < 30 || n.lift < 12) throw Error('unexpected bulletin'); return `${d[3]}-${d[2]}-${d[1]}T${d[4]}:${d[5]}`; };
+const limit = ms => AbortSignal.timeout ? AbortSignal.timeout(ms) : undefined;
+const readLive = async () => { const items = {lift:{}, piste:{}}, at = await Promise.all(BULLETINS.map(async ([key, url]) => { const q = await fetch('https://r.jina.ai/' + url, {headers:{'x-respond-with':'html', 'x-no-cache':'true'}, signal:limit(15000)}); if (!q.ok) throw Error(q.status); return parseBulletin(await q.text(), key, items); })); return {at:at.sort()[0], items, read:new Date().toISOString()}; };
+const readSaved = async () => { const q = await fetch(LIVE + '?t=' + Math.floor(Date.now() / 6e4), {cache:'no-store', signal:limit(12000)}); if (!q.ok) throw Error(q.status); return q.json(); };
+
+/* when the map opens, when you come back to it, and with the Refresh button */
+let asked = 0, asking = false;
 const refresh = async hand => {
-  if (!LIVE || !hand && Date.now() - asked < 3e5) return; asked = Date.now(); const b = $('fresh'); b.disabled = true; b.textContent = 'Checking…'; let say = 'Refresh';
-  try { const q = await fetch(LIVE + '?t=' + Math.floor(Date.now() / 6e4), {cache:'no-store', signal:AbortSignal.timeout ? AbortSignal.timeout(12000) : undefined}), j = await q.json(); if (!q.ok || !goodStatus(j)) throw 0;
-    if (j.at >= bul.at) { const newer = j.at > bul.at, wasOld = bul.old; useStatus(j); try { localStorage.setItem('tignes-status', JSON.stringify(j)); } catch (e) {} keyText(); setStatus(status || wasOld && !bul.old); rows(); if (sel && !ski) pick(sel, false); if (hand) say = newer ? 'Updated' : 'Nothing newer yet'; } else if (hand) say = 'Nothing newer yet'; }
-  catch (e) { say = hand ? 'No connection' : 'Refresh'; if (!hand) asked = 0; }
-  b.disabled = false; b.textContent = say; if (say !== 'Refresh') setTimeout(() => { b.textContent = 'Refresh'; }, 3000); };
+  if (!LIVE || asking || !hand && Date.now() - asked < 12e5) return; asking = true; asked = Date.now(); const b = $('fresh'); b.disabled = true; b.textContent = 'Checking…'; let say = 'Refresh', j = null, live = true;
+  try { j = await readLive(); if (!goodStatus(j)) throw 0; } catch (e) { live = false; j = await readSaved().catch(() => null); }
+  if (goodStatus(j)) { if (j.at >= bul.at) { const newer = j.at > bul.at, wasOld = bul.old; useStatus(j); try { localStorage.setItem('tignes-status', JSON.stringify(j)); } catch (e) {} keyText(); setStatus(status || wasOld && !bul.old); rows(); if (sel && !ski) pick(sel, false); if (hand) say = newer ? 'Updated' : live ? 'Already up to date' : 'Live bulletin not reachable'; } else if (hand) say = live ? 'Already up to date' : 'Live bulletin not reachable'; }
+  else { if (hand) say = navigator.onLine === false ? 'No connection' : 'Live bulletin not reachable'; else asked = 0; }
+  asking = false; b.disabled = false; b.textContent = say; if (say !== 'Refresh') setTimeout(() => { if (!asking) b.textContent = 'Refresh'; }, 3000); };
 $('fresh').hidden = !LIVE; $('fresh').onclick = () => refresh(true);
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') refresh(); }); addEventListener('online', () => refresh());
 
@@ -5084,7 +5098,7 @@ load.remove(); refresh(); window.__map = {useStatus, refresh, bul, me, ctl, hit,
 <script>
 if ('serviceWorker' in navigator && location.protocol === 'https:' || location.hostname === '127.0.0.1') navigator.serviceWorker.register('sw.js').catch(() => 0);
 { let ask = null; const b = document.getElementById('install'); addEventListener('beforeinstallprompt', e => { e.preventDefault(); ask = e; b.hidden = false; }); addEventListener('appinstalled', () => { b.hidden = true; }); b.onclick = async () => { if (!ask) return; ask.prompt(); await ask.userChoice; ask = null; b.hidden = true; }; }
-{ const MINE = "7181891d8574", b = document.getElementById('update'); let last = Date.now();
+{ const MINE = "d72e0fc9937e", b = document.getElementById('update'); let last = Date.now();
   const look = async () => { if (Date.now() - last < 60000) return; last = Date.now(); try { const j = await (await fetch('version.json?t=' + last, {cache:'no-store'})).json(); if (typeof j.v === 'string' && j.v !== MINE) b.hidden = false; } catch (e) {} };
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') look(); }); setInterval(look, 900000); setTimeout(() => { last = 0; look(); }, 8000); b.onclick = () => { b.textContent = 'Updating…'; location.reload(); }; }
 </script>
