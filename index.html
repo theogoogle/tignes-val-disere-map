@@ -125,6 +125,8 @@ aside>p{margin:0 0 14px;color:var(--mute)}
 @media(max-width:760px){#pano .sb{left:12px;justify-content:flex-end;gap:6px}#pano .sb button{min-width:44px;padding:0 12px;font-size:15px}}
 .rw{grid-template-columns:40px minmax(0,1fr) 40px}.star{width:40px;height:44px;font-size:24px;line-height:1;color:#6b7889}.star::before{content:"☆"}.star[aria-pressed=true]{color:#b87900}.star[aria-pressed=true]::before{content:"★"}.star:hover{color:var(--ink)}@media(min-width:761px){.rw .row small u{display:none}}
 .two{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.two #did{margin:0}#favb{min-height:46px;padding:0 16px;border-radius:8px;border:2px solid #d99a00;font-weight:600}#favb[aria-pressed=true]{background:var(--sun)}#favc[aria-pressed=false]{color:var(--ink);background:#fff;text-decoration:none}#favc[aria-pressed=true]{background:var(--sun);border-color:var(--ink);font-weight:600}.lb.fav::before{content:"★ ";color:#ffe27a}.lb.fav.did::before{content:"★ ✓ "}
+.lb.lev{color:#1f3550;font-size:13px;font-weight:600;font-variant-numeric:tabular-nums;width:52px;text-align:center;line-height:18px;pointer-events:none;text-shadow:0 0 3px #fff,0 0 3px #fff,0 0 2px #fff,0 0 5px #fff}.lb.lev.main{font-weight:700;font-size:14px;color:#14233a}
+.lb.spot{background:#fff;color:var(--ink);border-radius:6px;padding:4px 10px;box-shadow:0 0 0 2px var(--ink);font-variant-numeric:tabular-nums}.lb.spot b{font-size:17px;font-weight:700;margin-right:4px}.lb.spot::after{content:"";position:absolute;left:50%;top:100%;width:3px;height:14px;margin-left:-1.5px;background:var(--ink)}.here{margin:8px 0 0}
 </style>
 <main id="stage" aria-label="3D map. Drag to orbit, right-drag or two fingers to move, scroll or pinch to zoom.">
 <div id="labels"></div><div id="bar">
@@ -4545,7 +4547,7 @@ tex.premultiplyAlpha = true; tex.anisotropy = Math.min(8, renderer.capabilities.
     s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute float lit;varying float vLit;varying float vAlt;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvLit=lit;vAlt=position.y;');
     s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vLit;varying float vAlt;float ln(float v,float w){float f=fwidth(v);float d=abs(fract(v-.5)-.5)/max(f,1e-5);return (1.-smoothstep(w*.5,w*.5+1.,d))*(1.-smoothstep(.12,.4,f));}')
       .replace('#include <map_fragment>', 'vec4 t=texture2D(map,vUv);')
-      .replace('#include <color_fragment>', `vec3 b=vColor;b=mix(b,vec3(.36,.47,.62),ln(vAlt/50.,.5)*.17);b=mix(b,vec3(.30,.40,.56),ln(vAlt/250.,.9)*.26);
+      .replace('#include <color_fragment>', `vec3 b=vColor;b=mix(b,vec3(.36,.47,.62),ln((vAlt+${BASE.toFixed(1)})/50.,.5)*.2);b=mix(b,vec3(.30,.40,.56),ln((vAlt+${BASE.toFixed(1)})/250.,.9)*.32);
         vec3 shade=vec3(.66,.76,.92),sun=vec3(1.0,.99,.965);b*=mix(shade,sun,vLit);b=t.rgb*mix(vec3(.86,.89,.95),vec3(1.),vLit)+b*(1.-t.a);diffuseColor.rgb=b;`);
   };
   world.add(new THREE.Mesh(geo, mat));
@@ -4559,7 +4561,7 @@ tex.premultiplyAlpha = true; tex.anisotropy = Math.min(8, renderer.capabilities.
 }
 
 /* ---------- pistes, roads and water painted on the snow ---------- */
-const show = {lifts:true, roads:true, parking:true, buildings:true, trees:true, names:true}, on = {green:true, blue:true, red:true, black:true, ungroomed:true};
+const show = {lifts:true, roads:true, parking:true, buildings:true, trees:true, names:true, altitude:true}, on = {green:true, blue:true, red:true, black:true, ungroomed:true};
 let sel = null, skiing = false, plan = null;
 /* open and closed, from the resort's bulletin: built in, then replaced by a newer copy where the page can fetch one */
 const LIVE = window.TIGNES_STATUS || '';
@@ -4759,6 +4761,26 @@ by('bld').filter(o => o.n && !/caisse|Skipass|Vacherie|Opera|Oratoire/.test(o.n)
 lifts.forEach(o => { if (/Chairlift|Gondola|Cable car|Funicular/.test(o.k) && by('view').some(v => v.n === o.n)) { const q = o.p.slice(-2); label('view', '<svg viewBox="0 0 26 18" width="26" height="18"><path d="M1 17L9 4l5 7 3-4 8 10z" fill="#fff"/></svg>', q[0], q[1], 14, 62, o); } });
 lifts.forEach(o => { const p = pairs(o.p), a = p[0], b = p[p.length - 1], t = .6; label('lift', `${esc(o.n)} ↑ ${fm(o.top)}`, lerp(a[0], b[0], t), lerp(a[1], b[1], t), 12, 40 + o.len / 100, o); });
 pistes.forEach(o => { const d = dense(pairs(o.main), 10), m = d[(d.length * .42) | 0]; label('piste', esc(o.n), m[0], m[1], 3, 20 + (o.top - o.bot) / 40, o, COL[o.c]); });
+/* altitude written on the contour lines: spots are chosen once, clear of pistes and lifts, and a few small texts are reused for those in view */
+const LEV = (() => {
+  const busy = new Set(), cell = (x, y, q) => Math.round(x / q) * 1e5 + Math.round(y / q), C = [[], [], []], out = [];
+  for (const o of [...pistes, ...lifts, ...roads]) for (const p of o.segs || [o.p]) for (const [x, y] of dense(pairs(p), 15)) for (const i of [-1, 0, 1]) for (const j of [-1, 0, 1]) busy.add(cell(x + i * 22, y + j * 22, 22));
+  let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  for (let j = 4; j < NY - 4; j += 2) for (let i = 4; i < NX - 4; i++) { const a = H[j * NX + i], b = H[j * NX + i + 1], lo = Math.min(a, b), v = Math.ceil(lo / 50) * 50; if (v > Math.max(a, b) || a === b || Math.abs(a - b) > WX / NX * 1.1) continue; const t = (v - a) / (b - a), x = (i + .5 + t) * WX / NX, y = (1 - (j + .5) / NY) * WY; if (busy.has(cell(x, y, 22))) continue; C[v % 250 === 0 ? 0 : v % 100 === 0 ? 1 : 2].push([x, y, v, rnd()]); }
+  C.forEach((c, k) => { const gap = [420, 330, 260][k], seen = new Map(); c.sort((a, b) => a[3] - b[3]); let n = 0; for (const p of c) { const gx = Math.floor(p[0] / gap), gy = Math.floor(p[1] / gap); let ok = true; for (let i = -1; i < 2 && ok; i++) for (let j = -1; j < 2 && ok; j++) for (const q of seen.get((gx + i) * 1e4 + gy + j) || []) if (Math.hypot(q[0] - p[0], q[1] - p[1]) < gap) { ok = false; break; } if (!ok) continue; const g2 = gx * 1e4 + gy; seen.has(g2) ? seen.get(g2).push(p) : seen.set(g2, [p]); out.push({x:p[0], y:p[1], v:p[2], k}); if (++n > 1400) break; } });
+  return out; })();
+const levFree = []; let levOn = [];
+const placeLevels = (used, w, h) => {
+  const keep = [], max = w < 600 ? 11 : 30, c = cam.position; if (show.altitude) for (const l of LEV) { const x0 = X(l.x), y0 = (l.v - BASE) * EX, z0 = Z(l.y), d = Math.hypot(c.x - x0, c.y - y0, c.z - z0); if (d > (l.k === 0 ? 15000 : l.k === 1 ? 4200 : 1900)) continue; v3.set(x0, y0, z0).project(cam); if (v3.z > 1) continue;
+    const x = (v3.x + 1) / 2 * w - 26, y = (1 - v3.y) / 2 * h - 9; if (x < 4 || y < 4 || x > w - 60 || y > h - 22) continue; const r = [x - 3, y - 1, x + 55, y + 19]; if (used.some(u => r[0] < u[2] && r[2] > u[0] && r[1] < u[3] && r[3] > u[1])) continue; if (hid(x0, y0 + 5 * EX, z0)) continue;
+    used.push([x - 40, y - 34, x + 92, y + 52]); l.px = x; l.py = y; keep.push(l); if (keep.length >= max) break; }
+  for (const l of levOn) if (!keep.includes(l)) { l.e.style.visibility = 'hidden'; levFree.push(l.e); l.e = null; }
+  for (const l of keep) { if (!l.e) { l.e = levFree.pop(); if (!l.e) { l.e = document.createElement('div'); l.e.className = 'lb lev'; box.prepend(l.e); } l.e.textContent = fm(l.v); l.e.classList.toggle('main', l.k === 0); l.e.style.visibility = 'visible'; } l.e.style.transform = `translate(${l.px.toFixed(1)}px,${l.py.toFixed(1)}px)`; }
+  levOn = keep; };
+/* tap anywhere: the altitude and slope at that point */
+label('spot', '', 0, 0, 0, 998); const spot = L[L.length - 1]; spot.free = spot.off = true;
+const steepAt = (x, y) => Math.round(Math.atan(Math.hypot(alt(x + 10, y) - alt(x - 10, y), alt(x, y + 10) - alt(x, y - 10)) / 20) * 57.3);
+const setSpot = h => { spot.off = !h; sig = ''; if (!h) return; spot.e.innerHTML = `<b>${fm(alt(h.x, h.y))}</b> ${steepAt(h.x, h.y)}° slope`; Object.assign(spot, {x:h.x, y:h.y, z:alt(h.x, h.y), w:spot.e.offsetWidth, h:spot.e.offsetHeight}); };
 const v3 = new THREE.Vector3(), hid = (px, py, pz) => { const c = cam.position; for (let i = 1; i < 60; i++) { const t = i / 60, x = lerp(px, c.x, t), y = lerp(py, c.y, t), z = lerp(pz, c.z, t); if (y > 2200 * EX) return false; if (Math.abs(x) < WX / 2 && Math.abs(z) < WY / 2 && (alt(x + WX / 2, WY / 2 - z) - BASE) * EX > y + 6) return true; } return false; };
 let barBox = [290, 64];
 const place = () => {
@@ -4773,11 +4795,12 @@ const place = () => {
   hits.sort((a, b) => b.k - a.k);
   const clash = r => used.some(u => r[0] < u[2] && r[2] > u[0] && r[1] < u[3] && r[3] > u[1]);
   for (const l of hits) { l.s = 0; const X0 = X(l.x), Y0 = (l.z - BASE + l.up) * EX, Z0 = Z(l.y); v3.set(X0, Y0, Z0).project(cam); if (v3.z > 1) continue;
-    const st = l.cls === 'peak' ? 20 : l.cls === 'home' ? 30 : l.cls === 'me' || l.cls === 'steep' ? 14 : 4, mx = (v3.x + 1) / 2 * w, y = (1 - v3.y) / 2 * h - l.h - st; let x = mx - l.w / 2, lw = l.w; if (l.cls === 'step') { const tight = x < 4 || x + lw > w - 70 && y < 180 || x + lw > w - 4 || clash([x - 4, y - 3, x + lw + 4, y + l.h + 3]); if (tight !== !!l.mini) { l.mini = tight; l.e.classList.toggle('mini', tight); } if (tight) { lw = 30; x = mx - 15; } }
+    const st = l.cls === 'peak' ? 20 : l.cls === 'home' ? 30 : l.cls === 'me' || l.cls === 'steep' || l.cls === 'spot' ? 14 : 4, mx = (v3.x + 1) / 2 * w, y = (1 - v3.y) / 2 * h - l.h - st; let x = mx - l.w / 2, lw = l.w; if (l.cls === 'step') { const tight = x < 4 || x + lw > w - 70 && y < 180 || x + lw > w - 4 || clash([x - 4, y - 3, x + lw + 4, y + l.h + 3]); if (tight !== !!l.mini) { l.mini = tight; l.e.classList.toggle('mini', tight); } if (tight) { lw = 30; x = mx - 15; } }
     if (l.o !== sel && x < 4 || x < -l.w / 2 || y < -4 || x > w - (l.o === sel ? lw / 2 : lw + 4) || y > h) continue;
     if (l.o !== sel && (l.cls === 'piste' && np <= 0 || l.cls === 'lift' && nl <= 0)) continue;
     const r = [x - 4, y - 3, x + lw + 4, y + l.h + 3]; if (l.o !== sel && l.cls !== 'step' && clash(r)) continue; if (!l.free && l.cls !== 'home' && hid(X0, Y0 + 6 * EX, Z0)) continue;
     used.push(r); if (l.cls === 'piste') np--; if (l.cls === 'lift') nl--; l.s = 1; l.r = r; l.e.style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px)`; }
+  placeLevels(used, w, h);
   for (const l of L) { if (l.v !== l.s) { l.e.style.visibility = l.s ? 'visible' : 'hidden'; l.v = l.s; } }
 };
 
@@ -4860,7 +4883,7 @@ const didBtn = o => { const b = $('did'), v = isDone(o); b.setAttribute('aria-pr
 let moving = false;
 const card = $('card'), dl = a => '<dl>' + a.filter(Boolean).map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join('') + '</dl>';
 const pickNone = () => { if (sel) pick(null); };
-const pick = (o, move) => { stopSki(); if (typeof closePano === 'function' && pano.v) closePano(); moving = false; sel = o; for (let i = L.length - 1; i >= 0; i--) if (L[i].cls === 'steep') { L[i].e.remove(); L.splice(i, 1); } if (o && o.t === 'piste') { label('steep', `Steepest: ${o.max}%`, o.sx, o.sy, 2, 997, null, heat(o.max)); L[L.length - 1].free = true; } paint(); L.forEach(l => l.e.classList.toggle('sel', !!o && l.o === o)); document.querySelectorAll('.row').forEach(r => r.classList.toggle('on', !!o && all[r.dataset.i] === o)); card.hidden = !o; if (!o) return;
+const pick = (o, move) => { stopSki(); if (typeof closePano === 'function' && pano.v) closePano(); moving = false; setSpot(null); sel = o; for (let i = L.length - 1; i >= 0; i--) if (L[i].cls === 'steep') { L[i].e.remove(); L.splice(i, 1); } if (o && o.t === 'piste') { label('steep', `Steepest: ${o.max}%`, o.sx, o.sy, 2, 997, null, heat(o.max)); L[L.length - 1].free = true; } paint(); L.forEach(l => l.e.classList.toggle('sel', !!o && l.o === o)); document.querySelectorAll('.row').forEach(r => r.classList.toggle('on', !!o && all[r.dataset.i] === o)); card.hidden = !o; if (!o) return;
   const head = (n, s, b = '') => `<header><div><h2>${esc(n)}</h2><p>${s}</p></div><div class="act">${b}<button id="x">Close</button></div></header>`;
   if (o.t === 'piste') { const p = dense(pairs(o.main), 10).map(q => alt(...q)), a = Math.min(...p) - 12, b = Math.max(...p) + 12, pt = p.map((z, i) => `${(i / (p.length - 1) * 500).toFixed(1)},${(70 - (z - a) / (b - a) * 66).toFixed(1)}`).join(' '), pts = pt.split(' '), hot = p.map((z, i) => i < p.length - 1 && (p[Math.max(0, i - 3)] - p[Math.min(p.length - 1, i + 3)]) / ((Math.min(p.length - 1, i + 3) - Math.max(0, i - 3)) * 10) >= .4 ? `<path d="M${pts[i].replace(',', ' ')}L${pts[i + 1].replace(',', ' ')}" stroke="#ff7a00" stroke-width="7" vector-effect="non-scaling-stroke"/>` : '').join('');
     card.style.setProperty('--c', COL[o.c]); card.innerHTML = head(o.n, `${NAMES[o.c]} piste in ${o.d === 'T' ? 'Tignes' : 'Val d’Isère'}, ${fm(o.top)} to ${fm(o.bot)}`, '<button class="go" id="go" data-l="Ski down">Ski down</button>') + dl([['Vertical', fm(o.top - o.bot)], ['Length', km(o.len)], ['Average slope', o.avg + '%'], ['Room to turn', roomText(o)], ['Steepest 60 m', `${o.max}% (${deg(o.max)})`], o.o40 > 0 && ['Above 40%', `${o.o40} m`], o.extra > 60 && ['Variants', '+ ' + km(o.extra)], ['Status', stText(o) + (o.st === 1 && o.gr === 0 ? ', not groomed' : '')], ['Getting there', o.dr ? 'Needs a drag lift' : 'No drag lift needed']]) + `<svg viewBox="0 0 500 72" preserveAspectRatio="none" role="img" aria-label="Height profile"><polygon points="0,72 ${pt} 500,72" fill="${COL[o.c]}" opacity=".18"/><polyline points="${pt}" fill="none" stroke="${COL[o.c]}" stroke-width="3" vector-effect="non-scaling-stroke"/>${hot}<path id="mark" d="M0 0V72" stroke="#14233a" stroke-width="2" vector-effect="non-scaling-stroke"/></svg>` + (hot ? '<p class="hot">Orange: steeper than 40%</p>' : '') + (o.note ? `<p class="hot">${esc(o.note)}</p>` : '') + '<div class="two"><button id="did"></button><button id="favb"></button></div>'; didBtn(o); favBtn(o);
@@ -5031,12 +5054,12 @@ for (const t of ['gesturestart', 'gesturechange']) stage.addEventListener(t, e =
 stage.addEventListener('wheel', e => { if (e.ctrlKey) e.preventDefault(); }, {passive:false});
 cv.addEventListener('pointerdown', e => { if (e.isPrimary) fingers.clear(); fingers.set(e.pointerId, [e.clientX, e.clientY]); turn = null; down = fingers.size > 1 ? null : [e.clientX, e.clientY, labelAt(e.clientX, e.clientY), hit(e.clientX, e.clientY)]; if (fingers.size === 2) { const [a, b] = [...fingers.values()]; setAnchor((a[0] + b[0]) / 2, (a[1] + b[1]) / 2); } fly = null; if (ski) stopSki(); });
 cv.addEventListener('wheel', e => { fly = null; const n = performance.now(); if (n - wheelT > 250) setAnchor(e.clientX, e.clientY); wheelT = n; }, {passive:true, capture:true});
-cv.addEventListener('pointerup', e => { if (!down || Math.hypot(e.clientX - down[0], e.clientY - down[1]) > (e.pointerType === 'mouse' ? 6 : 16)) return; const lb = moving ? null : down[2]; if (lb) { down = null; if (lb.go) { openPlan(planAt[0], plans[planAt[0]].parts.indexOf(lb.go)); return toTabs(); } return pick(lb.o || lb.ref, !plan); } const h = down[3]; down = null; if (!h) return;
+cv.addEventListener('pointerup', e => { if (!down || Math.hypot(e.clientX - down[0], e.clientY - down[1]) > (e.pointerType === 'mouse' ? 6 : 16)) return; const lb = moving ? null : down[2]; if (lb) { down = null; if (lb.go) { openPlan(planAt[0], plans[planAt[0]].parts.indexOf(lb.go)); return toTabs(); } return pick(lb.o || lb.ref, !plan); } const h = down[3]; down = null; if (!h) return; if (!moving && !spot.off && spot.s && spot.r) { const b = cv.getBoundingClientRect(), x = e.clientX - b.left, y = e.clientY - b.top; if (x > spot.r[0] && x < spot.r[2] && y > spot.r[1] && y < spot.r[3]) return setSpot(null); }
   if (moving) { home.x = h.x; home.y = h.y; home.moved = true; const b = by('bld').map(o => { const r = pairs(o.p), m = [r.reduce((a, q) => a + q[0], 0) / r.length, r.reduce((a, q) => a + q[1], 0) / r.length]; return {m, d:inside(h.x, h.y, r) ? 0 : Math.hypot(m[0] - h.x, m[1] - h.y)}; }).sort((a, b) => a.d - b.d)[0]; if (b.d < 18) [home.x, home.y] = b.m; Object.assign(homeL, {x:home.x, y:home.y, z:alt(home.x, home.y)}); markHome(); try { localStorage.setItem('tignes-home', JSON.stringify({x:home.x, y:home.y})); } catch (e) {} sig = ''; return pick(home, false); }
   let best = null, bd = Math.max(20, h.d * (e.pointerType === 'mouse' ? .012 : .022));
-  for (const o of [...pistes.filter(o => on[o.c]), ...(show.lifts ? lifts.filter(o => !away(o)) : [])]) for (const p of o.segs || [o.p]) for (let i = 2; i < p.length; i += 2) { const ax = p[i - 2], ay = p[i - 1], bx = p[i] - ax, by2 = p[i + 1] - ay, t = clamp(((h.x - ax) * bx + (h.y - ay) * by2) / (bx * bx + by2 * by2 || 1), 0, 1), d = Math.hypot(h.x - ax - t * bx, h.y - ay - t * by2) + (o.t === 'lift' ? 8 : 0); if (d < bd) { bd = d; best = o; } } if (!best && show.parking) best = lots.find(o => o.p.length > 5 && inside(h.x, h.y, pairs(o.p))) || null; pick(best, false); });
+  for (const o of [...pistes.filter(o => on[o.c]), ...(show.lifts ? lifts.filter(o => !away(o)) : [])]) for (const p of o.segs || [o.p]) for (let i = 2; i < p.length; i += 2) { const ax = p[i - 2], ay = p[i - 1], bx = p[i] - ax, by2 = p[i + 1] - ay, t = clamp(((h.x - ax) * bx + (h.y - ay) * by2) / (bx * bx + by2 * by2 || 1), 0, 1), d = Math.hypot(h.x - ax - t * bx, h.y - ay - t * by2) + (o.t === 'lift' ? 8 : 0); if (d < bd) { bd = d; best = o; } } if (!best && show.parking) best = lots.find(o => o.p.length > 5 && inside(h.x, h.y, pairs(o.p))) || null; pick(best, false); setSpot(h); if (best && $('card').firstElementChild) $('card').firstElementChild.insertAdjacentHTML('afterend', `<p class="here">Where you tapped: <b>${fm(alt(h.x, h.y))}</b>, ${steepAt(h.x, h.y)}° slope</p>`); });
 cv.addEventListener('pointermove', e => { if (fingers.has(e.pointerId)) { fingers.set(e.pointerId, [e.clientX, e.clientY]); twist(); } if (e.pointerType === 'mouse' && !e.buttons) { mv = [e.clientX, e.clientY]; cv.style.cursor = labelAt(...mv) ? 'pointer' : 'grab'; } }); cv.addEventListener('pointerleave', () => { mv = null; if (!ski) $('read').hidden = true; });
-const readout = () => { if (!mv || ski) return; const h = hit(...mv); mv = null; $('read').hidden = !h; if (h) { const s = Math.atan(Math.hypot(alt(h.x + 10, h.y) - alt(h.x - 10, h.y), alt(h.x, h.y + 10) - alt(h.x, h.y - 10)) / 20) * 57.3; $('read').textContent = `${fm(alt(h.x, h.y))}, ${Math.round(s)}° slope`; } };
+const readout = () => { if (!mv || ski) return; const h = hit(...mv); mv = null; $('read').hidden = !h; if (h) { const s = steepAt(h.x, h.y); $('read').textContent = `${fm(alt(h.x, h.y))}, ${Math.round(s)}° slope`; } };
 
 /* ---------- live GPS: only offered where the browser lets the page ask for a location ---------- */
 const policy = document.permissionsPolicy || document.featurePolicy;
@@ -5098,7 +5121,7 @@ load.remove(); refresh(); window.__map = {useStatus, refresh, bul, me, ctl, hit,
 <script>
 if ('serviceWorker' in navigator && location.protocol === 'https:' || location.hostname === '127.0.0.1') navigator.serviceWorker.register('sw.js').catch(() => 0);
 { let ask = null; const b = document.getElementById('install'); addEventListener('beforeinstallprompt', e => { e.preventDefault(); ask = e; b.hidden = false; }); addEventListener('appinstalled', () => { b.hidden = true; }); b.onclick = async () => { if (!ask) return; ask.prompt(); await ask.userChoice; ask = null; b.hidden = true; }; }
-{ const MINE = "d72e0fc9937e", b = document.getElementById('update'); let last = Date.now();
+{ const MINE = "76a003ab96e4", b = document.getElementById('update'); let last = Date.now();
   const look = async () => { if (Date.now() - last < 60000) return; last = Date.now(); try { const j = await (await fetch('version.json?t=' + last, {cache:'no-store'})).json(); if (typeof j.v === 'string' && j.v !== MINE) b.hidden = false; } catch (e) {} };
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') look(); }); setInterval(look, 900000); setTimeout(() => { last = 0; look(); }, 8000); b.onclick = () => { b.textContent = 'Updating…'; location.reload(); }; }
 </script>
