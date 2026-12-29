@@ -64,6 +64,7 @@ aside>p{margin:0 0 14px;color:var(--mute)}
 <p>The drive to Bourg-Saint-Maurice is IGN’s fastest route, without traffic or snow. Car parks and charging points come from OpenStreetMap. Signs on site take priority.</p>
 <p>“No tire-fesses” is worked out from the map: a piste is faded if no route from the villages reaches it by cabin, funicular, chairlift and piste alone. It ignores today’s closures.</p>
 <p>Summits seen from a lift top are calculated, for a very clear day, from anywhere within about 60 m of the top. The panorama stretches heights 3 times. Trees and buildings are ignored, and summits that barely clear a ridge may be hidden in reality.</p>
+<p>Snow cover is an estimate: Météo-France’s average off-piste depths for the whole massif, applied by altitude and by the way each slope faces. Wind, avalanches and snow cannons make real patches differ.</p>
 <p>Not for navigation or avalanche decisions. Check the resorts’ daily opening status.</p>
 <p>Elevation: Terrain Tiles (Mapzen, hosted by AWS). Buildings, roads, water, glaciers and forest: <a href="https://geoservices.ign.fr/">IGN</a> BD TOPO. Pistes and lifts: © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a> through OpenSkiMap and openskistats, 26 December 2026. Summits: OpenStreetMap, 28 December 2026.</p>
 </div>
@@ -127,6 +128,9 @@ aside>p{margin:0 0 14px;color:var(--mute)}
 .two{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.two #did{margin:0}#favb{min-height:46px;padding:0 16px;border-radius:8px;border:2px solid #d99a00;font-weight:600}#favb[aria-pressed=true]{background:var(--sun)}#favc[aria-pressed=false]{color:var(--ink);background:#fff;text-decoration:none}#favc[aria-pressed=true]{background:var(--sun);border-color:var(--ink);font-weight:600}.lb.fav::before{content:"★ ";color:#ffe27a}.lb.fav.did::before{content:"★ ✓ "}
 .lb.lev{color:#1f3550;font-size:13px;font-weight:600;font-variant-numeric:tabular-nums;width:52px;text-align:center;line-height:18px;pointer-events:none;text-shadow:0 0 3px #fff,0 0 3px #fff,0 0 2px #fff,0 0 5px #fff}.lb.lev.main{font-weight:700;font-size:14px;color:#14233a}
 .lb.spot{background:#fff;color:var(--ink);border-radius:6px;padding:4px 10px;box-shadow:0 0 0 2px var(--ink);font-variant-numeric:tabular-nums}.lb.spot b{font-size:17px;font-weight:700;margin-right:4px}.lb.spot::after{content:"";position:absolute;left:50%;top:100%;width:3px;height:14px;margin-left:-1.5px;background:var(--ink)}.here{margin:8px 0 0}
+.go2{display:flex;align-items:center;justify-content:space-between;min-height:46px;padding:0 14px;margin:0 0 8px;border-radius:8px;border:1px solid var(--line);color:var(--ink);font-weight:600;text-decoration:none}.go2::after{content:"↗";color:var(--sky);font-size:18px}.go2:hover{border-color:var(--sky)}table.snow{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}table.snow th{font-size:14px;font-weight:500;color:var(--mute);text-align:right;padding:4px 0}table.snow td{text-align:right;padding:8px 0;border-top:1px solid var(--line);font-weight:600}table.snow :is(th,td):first-child{text-align:left}
+@media(min-width:761px){#tabs button{padding-left:4px;padding-right:4px;font-size:14px}#tabs{gap:0;justify-content:space-between}}
+.lb.spot small{font-size:13px}.lb.spot::after{left:var(--p,50%)}.lb.spot.under::after{top:auto;bottom:100%}@media(max-width:760px){.lb.spot small{display:inline-block;white-space:normal;width:max-content;max-width:215px}}#tabs{overflow-x:auto;scrollbar-width:none}
 </style>
 <main id="stage" aria-label="3D map. Drag to orbit, right-drag or two fingers to move, scroll or pinch to zoom.">
 <div id="labels"></div><div id="bar">
@@ -4514,6 +4518,7 @@ let EX = 1;
 
 /* ---------- terrain ---------- */
 const TW = Math.min(renderer.capabilities.maxTextureSize, small ? 4096 : 6144), S = TW / WX, TH = Math.round(WY * S);
+const relief = {slope:new Float32Array(NX * NY), north:new Float32Array(NX * NY), col:null};
 const paper = document.createElement('canvas'); paper.width = TW; paper.height = TH;
 const g = paper.getContext('2d'), tex = new THREE.CanvasTexture(paper);
 tex.premultiplyAlpha = true; tex.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy());
@@ -4531,7 +4536,7 @@ tex.premultiplyAlpha = true; tex.anisotropy = Math.min(8, renderer.capabilities.
       d *= clamp((clear + 25) / 50, 0, 1);
     }
     lit[k] = Math.min(1, d * 1.3);
-    const slope = Math.atan(Math.hypot(gx, gz)) * 57.3, nz = Math.sin(i * 12.9 + j * 78.2) * 43758.5, r = nz - Math.floor(nz);
+    const steep = Math.hypot(gx, gz), slope = Math.atan(steep) * 57.3; relief.slope[k] = slope; relief.north[k] = steep > .001 ? clamp(steep / .3, 0, 1) * gz / steep : 0; const nz = Math.sin(i * 12.9 + j * 78.2) * 43758.5, r = nz - Math.floor(nz);
     const rock = clamp((slope - 37 + r * 8) / 12, 0, .85), c = F[k] ? [.68, .76, .75] : [.965, .98, 1];
     col.set([lerp(c[0], .55, rock), lerp(c[1], .53, rock), lerp(c[2], .53, rock)], k * 3);
   }
@@ -4541,7 +4546,7 @@ tex.premultiplyAlpha = true; tex.anisotropy = Math.min(8, renderer.capabilities.
   for (let j = 0; j < NY - 1; j++) for (let i = 0; i < NX - 1; i++) { const a = j * NX + i; idx.set([a, a + NX, a + 1, a + 1, a + NX, a + NX + 1], q); q += 6; }
   const geo = new THREE.BufferGeometry();
   geo.setAttribute('position', new THREE.BufferAttribute(pos, 3)); geo.setAttribute('uv', new THREE.BufferAttribute(uv, 2));
-  geo.setAttribute('color', new THREE.BufferAttribute(col, 3)); geo.setAttribute('lit', new THREE.BufferAttribute(soft, 1)); geo.setIndex(new THREE.BufferAttribute(idx, 1));
+  relief.col = new THREE.BufferAttribute(col, 3); geo.setAttribute('color', relief.col); geo.setAttribute('lit', new THREE.BufferAttribute(soft, 1)); geo.setIndex(new THREE.BufferAttribute(idx, 1));
   const mat = new THREE.MeshBasicMaterial({vertexColors:true, map:tex});
   mat.onBeforeCompile = s => {
     s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute float lit;varying float vLit;varying float vAlt;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvLit=lit;vAlt=position.y;');
@@ -4561,7 +4566,7 @@ tex.premultiplyAlpha = true; tex.anisotropy = Math.min(8, renderer.capabilities.
 }
 
 /* ---------- pistes, roads and water painted on the snow ---------- */
-const show = {lifts:true, roads:true, parking:true, buildings:true, trees:true, names:true, altitude:true}, on = {green:true, blue:true, red:true, black:true, ungroomed:true};
+const show = {lifts:true, roads:true, parking:true, buildings:true, trees:true, names:true, altitude:true, snow:true}, on = {green:true, blue:true, red:true, black:true, ungroomed:true};
 let sel = null, skiing = false, plan = null;
 /* open and closed, from the resort's bulletin: built in, then replaced by a newer copy where the page can fetch one */
 const LIVE = window.TIGNES_STATUS || '';
@@ -4588,6 +4593,7 @@ const shut = o => status && o.st !== 1 && !o.nt, stText = o => o.nt ? 'Announced
 const WD = 1.5, line = (p, w, c, dash) => { g.lineWidth = w * WD * S; g.strokeStyle = c; g.setLineDash(dash ? dash.map(d => d * WD * S) : []); g.beginPath(); for (let i = 0; i < p.length; i += 2) g[i ? 'lineTo' : 'moveTo'](p[i] * S, TH - p[i + 1] * S); g.stroke(); };
 const fill = (p, c) => { g.fillStyle = c; g.beginPath(); for (let i = 0; i < p.length; i += 2) g[i ? 'lineTo' : 'moveTo'](p[i] * S, TH - p[i + 1] * S); g.fill(); };
 const chevrons = p => { const d = dense(pairs(p), 5); g.setLineDash([]); g.lineWidth = 4.8 * S; g.strokeStyle = '#ffffffdd'; for (let i = 14; i < d.length - 4; i += 40) { const [x, y] = d[i], a = Math.atan2(d[i + 1][1] - d[i - 1][1], d[i + 1][0] - d[i - 1][0]); g.beginPath(); for (const [f, s] of [[-6, 7.5], [4.5, 0], [-6, -7.5]]) g.lineTo((x + Math.cos(a) * f - Math.sin(a) * s) * S, TH - (y + Math.sin(a) * f + Math.cos(a) * s) * S); g.stroke(); } };
+let thin = [];        // stretches of piste where the ground around is bare: only the prepared strip is white
 const paint = () => {
   g.clearRect(0, 0, TW, TH); g.lineJoin = g.lineCap = 'round';
   by('ice').forEach(o => fill(o.p, '#d3e8f5b0')); by('stream').forEach(o => line(o.p, 4, '#8fb6d466')); by('water').forEach(o => fill(o.p, '#b5d6ea'));
@@ -4597,6 +4603,7 @@ const paint = () => {
     roads.forEach(o => { if (o.k !== 'track') o.f & 1 ? line(o.p, 7, '#4a505a88', [8, 8]) : line(o.p, o.k === 'secondary' ? 10 : 6, '#4a505a'); });
   }
   if (roomy) for (const big of [0, 1]) { g.globalAlpha = big ? .7 : .2; g.fillStyle = '#00b9c6'; g.beginPath(); for (const o of pistes) if (on[o.c] && o.wd === big) for (const p of o.rm) { for (let i = 0; i < p.length; i += 2) g[i ? 'lineTo' : 'moveTo'](p[i] * S, TH - p[i + 1] * S); g.closePath(); } g.fill('nonzero'); }
+  if (thin.length) { g.globalAlpha = 1; for (const [o, p] of thin) if (on[o.c] && !shut(o)) line(p, 44, '#f6faff'); }
   g.globalAlpha = plan ? .32 : 1;
   if (show.parking) lots.forEach(o => { if (o.p.length > 5) { fill(o.p, o === sel ? '#ffd21f' : '#7fb0ea'); line([...o.p, o.p[0], o.p[1]], 3.5, '#0b57b7'); } });
   areas.forEach(o => { if (on.green) fill(o.p, o.n === 'Front de Neige' ? '#1f9a4a55' : '#e07a0033'); });
@@ -4621,6 +4628,25 @@ const paint = () => {
   tex.needsUpdate = true;
 };
 paint();
+
+/* ---------- where the snow lies ----------
+   Météo-France gives the off-piste depth at 1,500, 2,000 and 2,500 m on north and on south slopes. In between, depth follows altitude and the way each slope faces. */
+let snow = {"n": [25, 100, 130], "s": [15, 80, 100], "until": "2026-12-30T18:00:00+01:00", "limits": "vers 1300/1400 m en nord, plutôt 1500/1600 m en sud."};
+const goodSnow = j => j && ['n', 's'].every(k => Array.isArray(j[k]) && j[k].length === 3 && j[k].every(v => Number.isFinite(v) && v >= 0 && v < 1200)) && Number.isFinite(Date.parse(j.until));
+try { const j = JSON.parse(localStorage.getItem('tignes-snow')); if (goodSnow(j) && Date.parse(j.until) >= Date.parse(snow.until)) snow = j; } catch (e) {}
+const depthAt = (d, z) => z < 1500 ? Math.max(0, d[0] - (d[1] - d[0]) / 500 * (1500 - z)) : z < 2000 ? lerp(d[0], d[1], (z - 1500) / 500) : z < 2500 ? lerp(d[1], d[2], (z - 2000) / 500) : Math.min(d[2] * 1.6, d[2] + Math.max(0, d[2] - d[1]) / 500 * (z - 2500));
+const snowDepth = (z, north) => lerp(depthAt(snow.s, z), depthAt(snow.n, z), .5 + north / 2);
+const snowCover = (z, north, nz) => { const d = snowDepth(z, north); return d <= 0 ? 0 : clamp(d / lerp(30, 14, .5 + north / 2) + nz, 0, 1); };        // checked against the skiable limits in the bulletin: sunny slopes need more depth before the ground is fully covered
+const patch = (() => { const h = (i, j) => { const v = Math.sin(i * 127.1 + j * 311.7) * 43758.5; return v - Math.floor(v); }, f = (x, y) => { const i = Math.floor(x), j = Math.floor(y), a = x - i, b = y - j, u = a * a * (3 - 2 * a), v = b * b * (3 - 2 * b); return lerp(lerp(h(i, j), h(i + 1, j), u), lerp(h(i, j + 1), h(i + 1, j + 1), u), v); }; return (x, y) => (f(x / 95, y / 95) * .6 + f(x / 34, y / 34) * .4 - .5) * 1.1; })();
+const facingAt = (x, y) => { const gx = (alt(x + 12, y) - alt(x - 12, y)) / 24, gy = (alt(x, y + 12) - alt(x, y - 12)) / 24, m = Math.hypot(gx, gy); return {north:m > .001 ? clamp(m / .3, 0, 1) * -gy / m : 0, deg:(Math.atan2(-gx, -gy) * 57.3 + 360) % 360, m}; };
+const paintSnow = () => {
+  const c = relief.col.array, full = !show.snow;
+  for (let j = 0; j < NY; j++) for (let i = 0; i < NX; i++) { const k = j * NX + i, z = H[k], nz = Math.sin(i * 12.9 + j * 78.2) * 43758.5, r = nz - Math.floor(nz), rock = clamp((relief.slope[k] - 37 + r * 8) / 12, 0, .85), f = F[k], q = full ? 1 : snowCover(z, relief.north[k], patch(i * WX / NX, j * WY / NY) * 1.1), g = q * q * (3 - 2 * q);
+    const t = clamp((z - 1900) / 500, 0, 1), b0 = f ? .44 : lerp(.62, .56, t), b1 = f ? .46 : lerp(.51, .48, t), b2 = f ? .32 : lerp(.32, .37, t);
+    c[k * 3] = lerp(lerp(b0, f ? .68 : .965, g), .55, rock); c[k * 3 + 1] = lerp(lerp(b1, f ? .76 : .98, g), .53, rock); c[k * 3 + 2] = lerp(lerp(b2, f ? .75 : 1, g), .53, rock); }
+  relief.col.needsUpdate = true; thin = [];
+  if (!full) for (const o of pistes) for (const p of o.segs || [o.p]) { let run = []; const end = () => { if (run.length > 2) thin.push([o, run]); run = []; }; for (const [x, y] of dense(pairs(p), 15)) if (snowCover(alt(x, y), facingAt(x, y).north, 0) < .9) run.push(x, y); else end(); end(); } };
+paintSnow(); paint();
 
 /* ---------- geometry helpers ---------- */
 const soup = () => ({p:[], c:[], u:[], n:[]});
@@ -4780,7 +4806,8 @@ const placeLevels = (used, w, h) => {
 /* tap anywhere: the altitude and slope at that point */
 label('spot', '', 0, 0, 0, 998); const spot = L[L.length - 1]; spot.free = spot.off = true;
 const steepAt = (x, y) => Math.round(Math.atan(Math.hypot(alt(x + 10, y) - alt(x - 10, y), alt(x, y + 10) - alt(x, y - 10)) / 20) * 57.3);
-const setSpot = h => { spot.off = !h; sig = ''; if (!h) return; spot.e.innerHTML = `<b>${fm(alt(h.x, h.y))}</b> ${steepAt(h.x, h.y)}° slope`; Object.assign(spot, {x:h.x, y:h.y, z:alt(h.x, h.y), w:spot.e.offsetWidth, h:spot.e.offsetHeight}); };
+const snowText = (x, y) => { const a = facingAt(x, y), z = alt(x, y), d = snowDepth(z, a.north), c = snowCover(z, a.north, 0), way = a.m > .09 ? 'Faces ' + ['north', 'north-east', 'east', 'south-east', 'south', 'south-west', 'west', 'north-west'][Math.round(a.deg / 45) % 8] + ', ' : ''; const t = c < .3 ? 'little or no snow off-piste' : c < .85 ? 'patchy snow off-piste' : `about ${Math.max(5, Math.round(d / 5) * 5)} cm of snow off-piste`; return way ? way + t : t[0].toUpperCase() + t.slice(1); };
+const setSpot = h => { spot.off = !h; sig = ''; if (!h) return; spot.e.innerHTML = `<b>${fm(alt(h.x, h.y))}</b> ${steepAt(h.x, h.y)}° slope<br><small>${snowText(h.x, h.y)}</small>`; Object.assign(spot, {x:h.x, y:h.y, z:alt(h.x, h.y), w:spot.e.offsetWidth, h:spot.e.offsetHeight}); };
 const v3 = new THREE.Vector3(), hid = (px, py, pz) => { const c = cam.position; for (let i = 1; i < 60; i++) { const t = i / 60, x = lerp(px, c.x, t), y = lerp(py, c.y, t), z = lerp(pz, c.z, t); if (y > 2200 * EX) return false; if (Math.abs(x) < WX / 2 && Math.abs(z) < WY / 2 && (alt(x + WX / 2, WY / 2 - z) - BASE) * EX > y + 6) return true; } return false; };
 let barBox = [290, 64];
 const place = () => {
@@ -4795,7 +4822,8 @@ const place = () => {
   hits.sort((a, b) => b.k - a.k);
   const clash = r => used.some(u => r[0] < u[2] && r[2] > u[0] && r[1] < u[3] && r[3] > u[1]);
   for (const l of hits) { l.s = 0; const X0 = X(l.x), Y0 = (l.z - BASE + l.up) * EX, Z0 = Z(l.y); v3.set(X0, Y0, Z0).project(cam); if (v3.z > 1) continue;
-    const st = l.cls === 'peak' ? 20 : l.cls === 'home' ? 30 : l.cls === 'me' || l.cls === 'steep' || l.cls === 'spot' ? 14 : 4, mx = (v3.x + 1) / 2 * w, y = (1 - v3.y) / 2 * h - l.h - st; let x = mx - l.w / 2, lw = l.w; if (l.cls === 'step') { const tight = x < 4 || x + lw > w - 70 && y < 180 || x + lw > w - 4 || clash([x - 4, y - 3, x + lw + 4, y + l.h + 3]); if (tight !== !!l.mini) { l.mini = tight; l.e.classList.toggle('mini', tight); } if (tight) { lw = 30; x = mx - 15; } }
+    const st = l.cls === 'peak' ? 20 : l.cls === 'home' ? 30 : l.cls === 'me' || l.cls === 'steep' || l.cls === 'spot' ? 14 : 4, mx = (v3.x + 1) / 2 * w; let y = (1 - v3.y) / 2 * h - l.h - st, x = mx - l.w / 2, lw = l.w;
+    if (l.cls === 'spot' && mx > 0 && mx < w) { const fit = () => clamp(x, 8, Math.max(8, w - lw - (y < (gpsOk ? 235 : 181) ? 74 : 8))), box = () => [x - 4, y - 3, x + lw + 4, y + l.h + 3]; x = fit(); const under = clash(box()), y0 = y, x0 = x; if (under) { y += l.h + st * 2; x = mx - lw / 2; x = fit(); if (clash(box())) { y = y0; x = x0; } } l.e.classList.toggle('under', under && y !== y0); l.e.style.setProperty('--p', clamp(mx - x, 8, lw - 8).toFixed(0) + 'px'); } if (l.cls === 'step') { const tight = x < 4 || x + lw > w - 70 && y < 180 || x + lw > w - 4 || clash([x - 4, y - 3, x + lw + 4, y + l.h + 3]); if (tight !== !!l.mini) { l.mini = tight; l.e.classList.toggle('mini', tight); } if (tight) { lw = 30; x = mx - 15; } }
     if (l.o !== sel && x < 4 || x < -l.w / 2 || y < -4 || x > w - (l.o === sel ? lw / 2 : lw + 4) || y > h) continue;
     if (l.o !== sel && (l.cls === 'piste' && np <= 0 || l.cls === 'lift' && nl <= 0)) continue;
     const r = [x - 4, y - 3, x + lw + 4, y + l.h + 3]; if (l.o !== sel && l.cls !== 'step' && clash(r)) continue; if (!l.free && l.cls !== 'home' && hid(X0, Y0 + 6 * EX, Z0)) continue;
@@ -4810,8 +4838,8 @@ const groundY = (x, z) => (alt(clamp(x + WX / 2, 0, WX), clamp(WY / 2 - z, 0, WY
 const goto = (x, y, az, el, d, now) => { stopSki(); const w = stage.clientWidth / stage.clientHeight; if (w < 1) d *= 1.25; const a = az * Math.PI / 180, e = el * Math.PI / 180, t = new THREE.Vector3(X(x), groundY(X(x), Z(y)), Z(y)), p = t.clone().add(new THREE.Vector3(Math.sin(a) * Math.cos(e), Math.sin(e), -Math.cos(a) * Math.cos(e)).multiplyScalar(d));
   if (now || calm) { cam.position.copy(p); ctl.target.copy(t); fly = null; } else fly = {p0:cam.position.clone(), t0:ctl.target.clone(), p1:p, t1:t, s:performance.now()}; };
 const VIEWS = {'Ski plan':null, 'Cap Neige':null, 'Whole resort':[7313, 5779, 346, 38, 17000], Tignes:[3402, 7446, 200, 34, 4300], 'Val Claret':[3480, 6335, 25, 30, 1700], 'Le Lac':[3950, 7779, 215, 34, 1700], "Val d'Isère":[9503, 5334, 318, 31, 2500], 'Aiguille Percée':[2854, 8780, 110, 28, 3600], 'Grande Motte':[2385, 3000, 20, 27, 4200], Bellevarde:[7313, 5334, 70, 28, 4000], 'Solaise and Fornet':[11771, 4001, 345, 30, 5200], Pisaillas:[15213, 2667, 330, 30, 3600], 'Tignes 1800':[4966, 11114, 60, 32, 2600], Parking:[3793, 7113, 200, 45, 2600]};
-$('views').innerHTML = Object.keys(VIEWS).map(k => `<button data-v="${k}">${k}</button>`).join('');
-$('views').onclick = e => { if (e.target.dataset.v) { closeSheet(); closePano(); } if (e.target.dataset.v === 'Parking' && !show.parking) $('layers').querySelector('[data-k=parking]').click(); if (e.target.dataset.v === 'Parking' && plan) { setPlan(null); if (tab === 'Plan') rows(); } if (e.target.dataset.v === 'Ski plan') { tab = 'Plan'; tabs(); openPlan(...planAt); $('tabs').scrollIntoView({block:'start', behavior:calm ? 'auto' : 'smooth'}); return; } if (e.target.dataset.v === 'Cap Neige') return pick(home, true); const v = VIEWS[e.target.dataset.v]; if (v) goto(...v); };
+$('views').innerHTML = [...Object.keys(VIEWS).slice(0, 2), 'Weather', ...Object.keys(VIEWS).slice(2)].map(k => `<button data-v="${k}">${k}</button>`).join('');
+$('views').onclick = e => { if (e.target.dataset.v) { closeSheet(); closePano(); } if (e.target.dataset.v === 'Parking' && !show.parking) $('layers').querySelector('[data-k=parking]').click(); if (e.target.dataset.v === 'Parking' && plan) { setPlan(null); if (tab === 'Plan') rows(); } if (e.target.dataset.v === 'Weather') { if (plan) { stopSki(); setPlan(null); } tab = 'Weather'; tabs(); rows(); $('tabs').scrollIntoView({block:'start', behavior:calm ? 'auto' : 'smooth'}); return; } if (e.target.dataset.v === 'Ski plan') { tab = 'Plan'; tabs(); openPlan(...planAt); $('tabs').scrollIntoView({block:'start', behavior:calm ? 'auto' : 'smooth'}); return; } if (e.target.dataset.v === 'Cap Neige') return pick(home, true); const v = VIEWS[e.target.dataset.v]; if (v) goto(...v); };
 $('north').onclick = () => { const d = cam.position.distanceTo(ctl.target), t = ctl.target; goto(t.x + WX / 2, WY / 2 - t.z, 180, 90 - ctl.getPolarAngle() * 57.3, d); };
 $('top').onclick = () => { const t = ctl.target; goto(t.x + WX / 2, WY / 2 - t.z, 180, 89, clamp(cam.position.distanceTo(t), 700, 17000)); };
 $('ex').onclick = () => { const o = EX; EX = EX === 1 ? 1.5 : EX === 1.5 ? 2 : 1; world.scale.y = EX; $('ex').textContent = EX + '×'; $('ex').title = EX === 1 ? 'True scale. Tap to stretch heights' : 'Heights stretched ' + EX + ' times'; ctl.target.y *= EX / o; cam.position.y *= EX / o; };
@@ -4947,7 +4975,15 @@ $('list').addEventListener('click', e => { if (e.target.id === 'mapopen') openSh
 const nDone = () => pistes.filter(isDone).length, day = d => new Date(d + 'T12:00').toLocaleDateString('en-GB', {day:'numeric', month:'long'});
 const doneHTML = () => { const n = nDone(), t = pistes.length; return `<div class="tally"><p><b>${n} of ${t}</b> pistes skied</p><u><i style="width:${n / t * 100}%"></i></u></div>` + (n ? '' : '<p class="note">Tick the box beside each piste you have skied.</p>'); };
 const none = () => doneHTML() + (favOnly && !$('q').value ? `<p>${pistes.some(isFav) ? 'None of your favourites match the other switches.' : 'No favourites yet. Switch off Favourites, then tap the star beside a piste.'}</p>` : leftOnly && !$('q').value ? '<p>Nothing left to do here. Bravo!</p>' : `<p>Nothing with that name here. Try another tab${leftOnly ? ', or switch off Left to do' : ''}.</p>`);
-const rows = () => { $('q').hidden = tab === 'Plan' || tab === 'PDF map'; if (tab === 'PDF map') { $('list').innerHTML = mapHTML(); return; } if (tab === 'Plan') { $('list').innerHTML = planHTML(); return; } const q = $('q').value.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, ''), ok = o => o.n && o.n.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').includes(q);
+/* ---------- weather and snow ---------- */
+const WEATHER = {"massif": "Haute-Tarentaise", "region": "FR-06", "depths": "https://www.alti-mag.com/stations/tignes/meteo", "avalanche": "https://meteofrance.com/meteo-montagne/alpes-du-nord/risques-avalanche", "links": [["Tignes", "https://meteofrance.com/meteo-montagne/tignes/732961"], ["Tignes at 3,500 m", "https://meteofrance.com/meteo-montagne/tignes-3500m/732962"], ["Val d’Isère", "https://meteofrance.com/meteo-montagne/val-d-isere/733041"], ["Val d’Isère at 3,500 m", "https://meteofrance.com/meteo-montagne/val-d-isere-3500m/733042"]]};
+const when = iso => new Date(iso).toLocaleDateString('en-GB', {weekday:'long', day:'numeric', month:'long'});
+const weatherHTML = () => { const a = (u, t) => `<a class="go2" target="_blank" rel="noopener" href="${u}">${t}</a>`, late = Date.now() > Date.parse(snow.until) + 36e5 * 6, R = snow.risk && Date.now() < Date.parse(snow.riskUntil) ? snow.risk : null;
+  return `<h2>Météo-France forecast</h2>${WEATHER.links.map(l => a(l[1], esc(l[0]))).join('')}
+    <h2>Snow off-piste, ${esc(WEATHER.massif)}</h2><table class="snow"><tr><th>Altitude</th><th>North slopes</th><th>South slopes</th></tr>${[2, 1, 0].map(i => `<tr><td>${fm(1500 + i * 500)}</td><td>${snow.n[i]} cm</td><td>${snow.s[i]} cm</td></tr>`).join('')}</table>
+    ${snow.limits ? `<p class="note" lang="fr">« ${esc(snow.limits)} »</p>` : ''}<p class="note">${late ? '<b>Older bulletin.</b> ' : ''}Météo-France, bulletin for ${when(snow.until)}. The map draws the snow from these figures: white where the ground is covered, brown where it is bare. Pistes are groomed and often have more.</p>
+    <h2>Avalanche risk off-piste</h2><p>${R ? R.map(v => `<b>${v.v} of 5</b>${v.from ? ` above ${fm(v.from)}` : v.to ? ` below ${fm(v.to)}` : ''}`).join(', ') + `, until ${new Date(snow.riskUntil).toLocaleTimeString('en-GB', {hour:'2-digit', minute:'2-digit'})} on ${when(snow.riskUntil)}.` : 'Today’s figure is not loaded. Read the official bulletin.'}</p>${a(WEATHER.avalanche, 'Official avalanche bulletin')}<p class="note">Snow depths: Météo-France, by way of Alti-Mag. Risk and snow limits: Météo-France, by way of avalanche.report.</p>`; };
+const rows = () => { $('q').hidden = tab === 'Plan' || tab === 'PDF map' || tab === 'Weather'; if (tab === 'Weather') { $('list').innerHTML = weatherHTML(); return; } if (tab === 'PDF map') { $('list').innerHTML = mapHTML(); return; } if (tab === 'Plan') { $('list').innerHTML = planHTML(); return; } const q = $('q').value.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, ''), ok = o => o.n && o.n.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').includes(q);
   const row = (o, c, t) => (o.t === 'piste' ? `<div class="rw"><button class="tick" data-d="${all.indexOf(o)}" aria-pressed="${isDone(o)}" aria-label="${esc(o.n)}: skied"></button>` : '') + `<button class="row${o === sel ? ' on' : ''}" data-i="${all.indexOf(o)}"><i style="--c:${c}"></i><span>${esc(o.n)}${o.t !== 'peak' && o.st !== 1 && !o.nt ? ` <em>${o.st === 0 ? 'closed' : 'not listed'}</em>` : ''}</span><small>${t}</small></button>` + (o.t === 'piste' ? `<button class="star" data-f="${all.indexOf(o)}" aria-pressed="${isFav(o)}" aria-label="${esc(o.n)}: favourite"></button></div>` : ''); let h = '';
   if (tab === 'Pistes') { h += doneHTML() + `<div class="sort"><button data-s="steep" aria-pressed="${order === 'steep'}">By steepness</button><button data-s="colour" aria-pressed="${order === 'colour'}">By colour</button><button data-s="width" aria-pressed="${order === 'width'}">By width</button></div>`;
     const line = o => row(o, COL[o.c], `<b style="color:${heat(o.max)}">${o.max}%</b><u><i style="width:${Math.min(100, o.max / .7)}%;background:${heat(o.max)}"></i></u>`), put = (t, s) => { if (s.length) h += `<h2>${t}</h2>` + s.map(line).join(''); }, S = pistes.filter(o => ok(o) && !away(o) && !gone(o)).sort((a, b) => b.max - a.max);
@@ -4959,7 +4995,7 @@ const rows = () => { $('q').hidden = tab === 'Plan' || tab === 'PDF map'; if (ta
   if (tab === 'Lifts') for (const k of ['Gondola', 'Cable car', 'Funicular', 'Chairlift', 'Drag lift', 'Moving carpet']) { const s = lifts.filter(o => o.k === k && ok(o) && !away(o)).sort((a, b) => b.top - a.top); if (s.length) h += `<h2>${k}: bottom to top</h2>` + s.map(o => row(o, '#6a2bd0', `${o.bot.toLocaleString('en-GB')} to ${fm(o.top)}`)).join(''); }
   if (tab === 'Summits') for (const [t, f] of [['Around the pistes', 1], ['Beyond the ski area', 0]]) { const s = peaks.filter(o => o.s === f && ok(o)).sort((a, b) => b.e - a.e); if (s.length) h += `<h2>${t}</h2>` + s.map(o => row(o, '#14233a', fm(o.e))).join(''); }
   const nd = !calmLifts ? '' : tab === 'Pistes' ? `<p class="note">Left out: ${pistes.filter(needsDrag).length} pistes you can only reach by tire-fesses.</p>` : tab === 'Lifts' ? `<p class="note">Left out: ${lifts.filter(o => o.k === 'Drag lift').length} tire-fesses, and anything you can only reach by one.</p>` : ''; $('list').innerHTML = (h || '<p>Nothing with that name here. Try another tab.</p>') + nd + (tab === 'Pistes' && nDone() ? '<button class="plainb" id="undone">Clear all ticks</button>' : ''); };
-const tabs = () => { $('tabs').innerHTML = ['Plan', 'Pistes', 'Lifts', 'Summits', 'PDF map'].map(t => `<button role="tab" aria-selected="${t === tab}" data-t="${t}">${t}</button>`).join(''); };
+const tabs = () => { $('tabs').innerHTML = ['Plan', 'Pistes', 'Lifts', 'Weather', 'Summits', 'PDF map'].map(t => `<button role="tab" aria-selected="${t === tab}" data-t="${t}">${t === 'PDF map' ? 'PDF' : t}</button>`).join(''); };
 $('tabs').onclick = e => { const t = e.target.dataset.t; if (!t) return; tab = t; tabs(); closePano(); if (t !== 'PDF map') closeSheet(); if (t === 'Plan') openPlan(...planAt); else { if (plan) { stopSki(); setPlan(null); } rows(); if (t === 'PDF map') openSheet(); } toTabs(); }; $('q').oninput = rows;
 $('list').onclick = e => { const sr = e.target.closest('[data-f]'); if (sr) { star(all[sr.dataset.f]); const again = $('list').querySelector(`[data-f="${sr.dataset.f}"]`); if (again) again.focus({preventScroll:true}); return; } const tk = e.target.closest('[data-d]'); if (tk) { const o = all[tk.dataset.d]; mark([o], !isDone(o)); const again = $('list').querySelector(`[data-d="${tk.dataset.d}"]`); if (again) again.focus({preventScroll:true}); return; }
   if (e.target.id === 'undone') { if (e.target.dataset.sure) return mark(pistes, false); e.target.dataset.sure = 1; e.target.textContent = `Tap again to clear ${nDone()} ${nDone() === 1 ? 'tick' : 'ticks'}`; return; } if (e.target.id === 'didloop') { const S = loopPistes(plan.loop); mark(S, !S.every(isDone)); return; }
@@ -4968,7 +5004,7 @@ $('list').onclick = e => { const sr = e.target.closest('[data-f]'); if (sr) { st
 $('diff').innerHTML = '<button id="favc" aria-pressed="false"></button>' + Object.keys(COL).map(c => `<button data-c="${c}" aria-pressed="true" style="--c:${COL[c]}"><i></i>${NAMES[c]} ${pistes.filter(o => o.c === c).length}</button>`).join('');
 $('diff').onclick = e => { const b = e.target.closest('button'); if (!b) return; if (b.id === 'favc') return setFav(!favOnly); const c = b.dataset.c; on[c] = !on[c]; b.setAttribute('aria-pressed', on[c]); paint(); };
 $('layers').innerHTML = Object.keys(show).map(k => `<button data-k="${k}" aria-pressed="true">${k[0].toUpperCase() + k.slice(1)}</button>`).join('');
-$('layers').onclick = e => { const b = e.target.closest('button'); if (!b) return; const k = b.dataset.k; show[k] = !show[k]; b.setAttribute('aria-pressed', show[k]); G[k].visible = show[k]; if (k === 'roads' || k === 'parking') paint(); };
+$('layers').onclick = e => { const b = e.target.closest('button'); if (!b) return; const k = b.dataset.k; show[k] = !show[k]; b.setAttribute('aria-pressed', show[k]); G[k].visible = show[k]; if (k === 'snow') paintSnow(); if (k === 'roads' || k === 'parking' || k === 'snow') paint(); };
 tabs(); rows(); $('stop').onclick = () => { stopSki(); if (plan) viewLoop(); };
 
 /* ---------- hide or show the side panel ---------- */
@@ -5017,6 +5053,17 @@ const parseBulletin = (html, key, out) => { const t = pageText(html), d = t.matc
   if (!d || n.piste < 30 || n.lift < 12) throw Error('unexpected bulletin'); return `${d[3]}-${d[2]}-${d[1]}T${d[4]}:${d[5]}`; };
 const limit = ms => AbortSignal.timeout ? AbortSignal.timeout(ms) : undefined;
 const readLive = async () => { const items = {lift:{}, piste:{}}, at = await Promise.all(BULLETINS.map(async ([key, url]) => { const q = await fetch('https://r.jina.ai/' + url, {headers:{'x-respond-with':'html', 'x-no-cache':'true'}, signal:limit(15000)}); if (!q.ok) throw Error(q.status); return parseBulletin(await q.text(), key, items); })); return {at:at.sort()[0], items, read:new Date().toISOString()}; };
+/* snow depths by altitude and side, and the avalanche risk, both from the Météo-France bulletin of about 16:00 for the next day */
+const MONTHS = ['janvier', 'février', 'mars', 'avril', 'mai', 'juin', 'juillet', 'août', 'septembre', 'octobre', 'novembre', 'décembre'];
+const readDepths = async () => { const q = await fetch('https://r.jina.ai/' + WEATHER.depths, {headers:{'x-respond-with':'markdown'}, signal:limit(20000)}); if (!q.ok) throw Error(q.status); const t = await q.text(), i = t.indexOf('massif : ' + WEATHER.massif); if (i < 0) throw Error('no massif'); const p = t.slice(i, i + 900), n = [], s = []; for (const z of [1500, 2000, 2500]) { const m = p.match(new RegExp(`\\|\\s*${z} m\\s*\\|\\s*(\\d+) cm\\s*\\|\\s*(\\d+) cm`)); if (!m) throw Error('no depths'); n.push(+m[1]); s.push(+m[2]); }
+  const d = p.match(/Validité\s*:\s*(\d+)(?:er)?\s+(\S+)\s+(\d{4})/), mo = d ? MONTHS.indexOf(d[2].toLowerCase()) : -1; if (mo < 0) throw Error('no date'); return {n, s, until:`${d[3]}-${String(mo + 1).padStart(2, '0')}-${d[1].padStart(2, '0')}T18:00:00+01:00`}; };
+const readRisk = async () => { const day = o => { const d = new Date(Date.now() + o * 864e5); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
+  for (const d of new Date().getHours() >= 16 ? [day(1), day(0)] : [day(0)]) { const q = await fetch(`https://static.avalanche.report/eaws_bulletins/${d}/${d}-FR.json`, {signal:limit(15000)}); if (!q.ok) continue; const b = ((await q.json()).bulletins || []).find(b => (b.regions || []).some(x => x.regionID === WEATHER.region)); if (!b || !b.validTime || !(Date.parse(b.validTime.endTime) > Date.now())) continue;
+    const L5 = {low:1, moderate:2, considerable:3, high:4, very_high:5}, num = v => v === undefined ? 0 : Number.isFinite(+v) ? +v : 0, risk = (b.dangerRatings || []).filter(v => L5[v.mainValue]).map(v => ({v:L5[v.mainValue], from:num((v.elevation || {}).lowerBound), to:num((v.elevation || {}).upperBound)})).sort((a, b) => b.v - a.v); const c = String((b.snowpackStructure || {}).comment || ''), m = c.match(/Limites?[^\n:]{0,40}ski[^\n:]{0,20}:\s*([^\n]+?\.)(?:\s|$)/i);
+    if (!risk.length) continue; return {risk, riskUntil:b.validTime.endTime, limits:m ? m[1].slice(0, 260) : ''}; } throw Error('no risk'); };
+let snowAsked = 0; const refreshSnow = async () => { if (!LIVE || Date.now() - snowAsked < 18e5 || snow.read && Date.now() - snow.read < 3 * 36e5) return; snowAsked = Date.now(); const [a, b] = await Promise.allSettled([readDepths(), readRisk()]); if (a.status !== 'fulfilled' && b.status !== 'fulfilled') return; const j = {...snow, ...(a.value || {}), ...(b.value || {})}; if (a.value && b.value) j.read = Date.now(); if (!goodSnow(j)) return;
+  const moved = j.n.join() + j.s.join() !== snow.n.join() + snow.s.join(); snow = j; try { localStorage.setItem('tignes-snow', JSON.stringify(j)); } catch (e) {} if (moved) { paintSnow(); paint(); } if (tab === 'Weather') rows(); };
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') refreshSnow(); }); addEventListener('online', refreshSnow);
 const readSaved = async () => { const q = await fetch(LIVE + '?t=' + Math.floor(Date.now() / 6e4), {cache:'no-store', signal:limit(12000)}); if (!q.ok) throw Error(q.status); return q.json(); };
 
 /* when the map opens, when you come back to it, and with the Refresh button */
@@ -5057,7 +5104,7 @@ cv.addEventListener('wheel', e => { fly = null; const n = performance.now(); if 
 cv.addEventListener('pointerup', e => { if (!down || Math.hypot(e.clientX - down[0], e.clientY - down[1]) > (e.pointerType === 'mouse' ? 6 : 16)) return; const lb = moving ? null : down[2]; if (lb) { down = null; if (lb.go) { openPlan(planAt[0], plans[planAt[0]].parts.indexOf(lb.go)); return toTabs(); } return pick(lb.o || lb.ref, !plan); } const h = down[3]; down = null; if (!h) return; if (!moving && !spot.off && spot.s && spot.r) { const b = cv.getBoundingClientRect(), x = e.clientX - b.left, y = e.clientY - b.top; if (x > spot.r[0] && x < spot.r[2] && y > spot.r[1] && y < spot.r[3]) return setSpot(null); }
   if (moving) { home.x = h.x; home.y = h.y; home.moved = true; const b = by('bld').map(o => { const r = pairs(o.p), m = [r.reduce((a, q) => a + q[0], 0) / r.length, r.reduce((a, q) => a + q[1], 0) / r.length]; return {m, d:inside(h.x, h.y, r) ? 0 : Math.hypot(m[0] - h.x, m[1] - h.y)}; }).sort((a, b) => a.d - b.d)[0]; if (b.d < 18) [home.x, home.y] = b.m; Object.assign(homeL, {x:home.x, y:home.y, z:alt(home.x, home.y)}); markHome(); try { localStorage.setItem('tignes-home', JSON.stringify({x:home.x, y:home.y})); } catch (e) {} sig = ''; return pick(home, false); }
   let best = null, bd = Math.max(20, h.d * (e.pointerType === 'mouse' ? .012 : .022));
-  for (const o of [...pistes.filter(o => on[o.c]), ...(show.lifts ? lifts.filter(o => !away(o)) : [])]) for (const p of o.segs || [o.p]) for (let i = 2; i < p.length; i += 2) { const ax = p[i - 2], ay = p[i - 1], bx = p[i] - ax, by2 = p[i + 1] - ay, t = clamp(((h.x - ax) * bx + (h.y - ay) * by2) / (bx * bx + by2 * by2 || 1), 0, 1), d = Math.hypot(h.x - ax - t * bx, h.y - ay - t * by2) + (o.t === 'lift' ? 8 : 0); if (d < bd) { bd = d; best = o; } } if (!best && show.parking) best = lots.find(o => o.p.length > 5 && inside(h.x, h.y, pairs(o.p))) || null; pick(best, false); setSpot(h); if (best && $('card').firstElementChild) $('card').firstElementChild.insertAdjacentHTML('afterend', `<p class="here">Where you tapped: <b>${fm(alt(h.x, h.y))}</b>, ${steepAt(h.x, h.y)}° slope</p>`); });
+  for (const o of [...pistes.filter(o => on[o.c]), ...(show.lifts ? lifts.filter(o => !away(o)) : [])]) for (const p of o.segs || [o.p]) for (let i = 2; i < p.length; i += 2) { const ax = p[i - 2], ay = p[i - 1], bx = p[i] - ax, by2 = p[i + 1] - ay, t = clamp(((h.x - ax) * bx + (h.y - ay) * by2) / (bx * bx + by2 * by2 || 1), 0, 1), d = Math.hypot(h.x - ax - t * bx, h.y - ay - t * by2) + (o.t === 'lift' ? 8 : 0); if (d < bd) { bd = d; best = o; } } if (!best && show.parking) best = lots.find(o => o.p.length > 5 && inside(h.x, h.y, pairs(o.p))) || null; pick(best, false); setSpot(h); if (best && $('card').firstElementChild) $('card').firstElementChild.insertAdjacentHTML('afterend', `<p class="here">Where you tapped: <b>${fm(alt(h.x, h.y))}</b>, ${steepAt(h.x, h.y)}° slope. ${snowText(h.x, h.y)}.</p>`); });
 cv.addEventListener('pointermove', e => { if (fingers.has(e.pointerId)) { fingers.set(e.pointerId, [e.clientX, e.clientY]); twist(); } if (e.pointerType === 'mouse' && !e.buttons) { mv = [e.clientX, e.clientY]; cv.style.cursor = labelAt(...mv) ? 'pointer' : 'grab'; } }); cv.addEventListener('pointerleave', () => { mv = null; if (!ski) $('read').hidden = true; });
 const readout = () => { if (!mv || ski) return; const h = hit(...mv); mv = null; $('read').hidden = !h; if (h) { const s = steepAt(h.x, h.y); $('read').textContent = `${fm(alt(h.x, h.y))}, ${Math.round(s)}° slope`; } };
 
@@ -5115,13 +5162,13 @@ const frame = now => {
   const s = [c.x, c.y, c.z, ctl.target.x, ctl.target.z].map(v => v.toFixed(1)).join() + JSON.stringify(show) + JSON.stringify(on) + (sel ? sel.n : '') + stage.clientWidth + card.hidden + EX; if (s !== sig) { sig = s; place(); $('north').firstChild.style.transform = `rotate(${(ctl.getAzimuthalAngle() * 57.3).toFixed(0)}deg)`; }
   if (!window.__hold) requestAnimationFrame(frame);
 };
-load.remove(); refresh(); window.__map = {useStatus, refresh, bul, me, ctl, hit, alt, openPlan, playLoop, home, route, goto, VIEWS, pick, pistes, lifts, startSki, frame, cam, renderer, stepSki, get ski() { return ski; }}; requestAnimationFrame(frame);
+load.remove(); refresh(); refreshSnow(); window.__map = {snowDepth, snowCover, facingAt, refreshSnow, get snow() { return snow; }, useStatus, refresh, bul, me, ctl, hit, alt, openPlan, playLoop, home, route, goto, VIEWS, pick, pistes, lifts, startSki, frame, cam, renderer, stepSki, get ski() { return ski; }}; requestAnimationFrame(frame);
 })();
 </script>
 <script>
 if ('serviceWorker' in navigator && location.protocol === 'https:' || location.hostname === '127.0.0.1') navigator.serviceWorker.register('sw.js').catch(() => 0);
 { let ask = null; const b = document.getElementById('install'); addEventListener('beforeinstallprompt', e => { e.preventDefault(); ask = e; b.hidden = false; }); addEventListener('appinstalled', () => { b.hidden = true; }); b.onclick = async () => { if (!ask) return; ask.prompt(); await ask.userChoice; ask = null; b.hidden = true; }; }
-{ const MINE = "76a003ab96e4", b = document.getElementById('update'); let last = Date.now();
+{ const MINE = "1930a5ab50f6", b = document.getElementById('update'); let last = Date.now();
   const look = async () => { if (Date.now() - last < 60000) return; last = Date.now(); try { const j = await (await fetch('version.json?t=' + last, {cache:'no-store'})).json(); if (typeof j.v === 'string' && j.v !== MINE) b.hidden = false; } catch (e) {} };
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') look(); }); setInterval(look, 900000); setTimeout(() => { last = 0; look(); }, 8000); b.onclick = () => { b.textContent = 'Updating…'; location.reload(); }; }
 </script>
