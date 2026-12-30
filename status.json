@@ -1,5 +1,5 @@
 {
- "at": "2026-12-29T14:30",
+ "at": "2026-12-30T15:58",
  "items": {
   "lift": {
    "T:FUNICULAIRE": {
@@ -8,7 +8,7 @@
     "z": "16:00"
    },
    "T:TP DE GRANDE MOTTE": {
-    "s": "opened",
+    "s": "closed",
     "a": "09:30",
     "z": "15:30"
    },
@@ -88,7 +88,7 @@
     "z": "16:30"
    },
    "T:TS DU COL DES VES": {
-    "s": "opened",
+    "s": "closed",
     "a": "09:30",
     "z": "15:45"
    },
@@ -178,7 +178,7 @@
     "z": "16:30"
    },
    "T:TC Tovière": {
-    "s": "opened",
+    "s": "closed",
     "a": "09:00",
     "z": "15:30"
    },
@@ -424,7 +424,7 @@
     "g": 1
    },
    "T:GLACIER": {
-    "s": "opened",
+    "s": "closed",
     "a": "09:30",
     "z": "15:30"
    },
@@ -574,7 +574,7 @@
     "g": 1
    },
    "T:GRATTALU": {
-    "s": "closed",
+    "s": "opened",
     "a": "09:10",
     "z": "16:15",
     "m": "Stades réservés entrainements",
@@ -611,7 +611,7 @@
     "g": 1
    },
    "T:G.CHICHERIT": {
-    "s": "opened",
+    "s": "closed",
     "a": "09:30",
     "z": "15:45"
    },
@@ -621,7 +621,7 @@
     "z": "16:30"
    },
    "T:PRAMECOU": {
-    "s": "opened",
+    "s": "closed",
     "a": "09:30",
     "z": "15:45"
    },
@@ -834,7 +834,7 @@
     "z": "16:15"
    },
    "V:BORSAT": {
-    "s": "closed",
+    "s": "opened",
     "g": 1
    },
    "V:FRESSE": {
@@ -863,7 +863,7 @@
    },
    "V:CLUB DES SPORTS": {
     "s": "opened",
-    "g": 0
+    "g": 1
    },
    "V:COLLET": {
     "s": "opened",
@@ -893,9 +893,9 @@
     "s": "opened",
     "g": 1
    },
-   "V:G": {
-    "s": "opened",
-    "g": 1
+   "V:G RESERVE COMPETITION": {
+    "s": "scheduled",
+    "g": 0
    },
    "V:JOSERAY": {
     "s": "opened",
@@ -909,24 +909,24 @@
     "s": "opened",
     "g": 1
    },
-   "V:OK haut RESERVE COMPETITION": {
-    "s": "closed",
+   "V:OK haut": {
+    "s": "opened",
     "g": 1
    },
    "V:ORANGE bas": {
     "s": "opened",
     "g": 1
    },
-   "V:ORANGE haut RESERVE COMPETITION": {
-    "s": "closed",
+   "V:ORANGE haut": {
+    "s": "opened",
     "g": 1
    },
    "V:RAYE RESERVE COMPETITION": {
-    "s": "closed",
+    "s": "scheduled",
     "g": 1
    },
    "V:SANTONS": {
-    "s": "closed",
+    "s": "opened",
     "g": 0
    },
    "V:EPAULE CHARVET": {
@@ -975,11 +975,11 @@
    },
    "V:PETIT BOIS": {
     "s": "opened",
-    "g": 1
+    "g": 0
    },
    "V:TABLE ORIENTATION": {
     "s": "opened",
-    "g": 0
+    "g": 1
    },
    "V:FORET": {
     "s": "closed",
@@ -987,7 +987,7 @@
    },
    "V:SIGNAL": {
     "s": "opened",
-    "g": 1
+    "g": 0
    },
    "V:TUNNEL": {
     "s": "closed",
@@ -1007,10 +1007,10 @@
    },
    "V:MONTET": {
     "s": "closed",
-    "g": 0
+    "g": 1
    },
    "V:PAYS DESERT": {
-    "s": "closed",
+    "s": "opened",
     "g": 1
    },
    "V:PISAILLAS": {
@@ -1023,7 +1023,7 @@
    },
    "V:CASCADE": {
     "s": "opened",
-    "g": 1
+    "g": 0
    },
    "V:COMBE DU GEANT": {
     "s": "opened",
@@ -1139,7 +1139,7 @@
    },
    "V:RHONE ALPES": {
     "s": "opened",
-    "g": 0
+    "g": 1
    },
    "V:S": {
     "s": "opened",
@@ -1147,5 +1147,5 @@
    }
   }
  },
- "read": "2026-12-29T13:31:20.649Z"
+ "read": "2026-12-30T14:59:26.562Z"
 }
